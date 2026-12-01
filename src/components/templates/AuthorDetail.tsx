@@ -63,7 +63,7 @@ export default function AuthorDetail({
                   data-widget_type="heading.default"
                 >
                   <div className="elementor-widget-container">
-                    <h2 className="elementor-heading-title elementor-size-default">{firstName}</h2>
+                    <p className="as-h2 elementor-heading-title elementor-size-default">{firstName}</p>
                   </div>
                 </div>
                 <div
@@ -71,7 +71,7 @@ export default function AuthorDetail({
                   data-widget_type="heading.default"
                 >
                   <div className="elementor-widget-container">
-                    <h2 className="elementor-heading-title elementor-size-default">{lastName}</h2>
+                    <p className="as-h2 elementor-heading-title elementor-size-default">{lastName}</p>
                   </div>
                 </div>
               </div>

@@ -1,127 +1,184 @@
-# Drug Index page
+# Heading hierarchy sitewide
 
 **Type:** Fix
 
 ## The problem
 
-`https://cms.districtbehavioralhealth.com/drug-index/` has no equivalent route
-in this app yet. It's a static hero + an interactive A-Z glossary of drug/topic
-pages + an FAQ accordion + the standard Contact Us/Jotform block. The glossary
-is the hard part: clicking a letter calls WordPress `admin-ajax.php` directly
-(action `index_glossary`, a nonce, `letter`) and swaps in a result grid. The
-browser can't call that from our apex domain (CORS, and the nonce is minted by
-WordPress at render time), so this needs a server-side proxy, not a client-side
-port of the WP JS.
+Audit of the 444 prerendered pages (production build, 2026-12-01): only 20 pages
+have exactly one `<h1>` and no skipped levels. 403 pages have several `<h1>`s
+and skips (h2->h4 950, h1->h3 271, h2->h6 67, h1->h6 62, h2->h5 2, h1->h5 1);
+18 have no `<h1>`. The HeadingsMap extension flags all of it.
 
-Captured from the live CMS page source (full HTML/CSS/JS in chat history):
+Causes, widest first:
 
-- Hero: dark boxed container, two absolute-positioned side images
-  (`banner-left-img.png` / `banner-right-img.png`, 461x537 originals,
-  `wp-image-2128` / `wp-image-2127` ids reused — download fresh assets for this
-  page, don't point at the Contact Us hero's hashed images, they're a different
-  upload), centered `h2` "Drug Index". Elementor page id `109371`.
-- Glossary widget, custom (not Elementor-scoped) markup/CSS/JS, root
-  `.index-glossary` with `data-ajax-url`, `data-action="index_glossary"`,
-  `data-nonce`, `data-skeleton-count="12"`:
-  - `.index-glossary__alphabet` (`role="tablist"`) — 26 `button[role=tab]`,
-    `data-letter`, "A" active by default, roving tabindex + arrow-key nav.
-  - `.index-glossary__results` (`role="tabpanel"`, `aria-live="polite"`) — on
-    letter click, POST `{action, nonce, letter}` to `admin-ajax.php`, abort any
-    in-flight request first, show a shimmer skeleton while loading, replace
-    `innerHTML` with `payload.data.html` from `{success, data:{html}}`, fall
-    back to "No pages found." on error/non-success.
-  - Initial state (letter A) is server-rendered on the live page, not fetched
-    client-side on load — the client JS only runs on click.
-  - ~200 lines of inline CSS: pill alphabet bar, card grid of links with an
-    arrow icon (SVG data-URI, swaps color on hover), shimmer skeleton,
-    breakpoints at 1024/768/480px.
-- FAQ: "Rehabs Near Orange County FAQs", 5 Q&A pairs, standard `n-accordion`
-  Elementor markup (same shape `FaqAccordion.tsx` already parses).
-- Below that: the same Contact Us heading/copy/image + Jotform iframe block
-  that's already duplicated verbatim into every other hardcoded page
-  (`ContactUs.tsx`, `RehabAdmission.tsx`, etc.) — copy it the same way, it's
-  not a shared component in this codebase.
-- Footer is global (`layout.tsx`), nothing to add there.
+- Shared chrome: mega-menu column titles (`h3`, `PrimaryNav.tsx`, twice per page),
+  footer column titles (`h2`, `Footer.tsx`), exit popup title (`h2`).
+- Facility cards block `f407a3e` copy-pasted into 42 files: 10 card titles as
+  `h1` plus 3 `h2` labels per card (400 pages).
+- Geo templates (`LocationServedUsa{Ca*,Fl*,Tn*,Ny}`, 22 files, 246 pages):
+  counters `h3`, "Without/With treatment" `h4`, feature cards `h4`, staff
+  names/roles `h2`.
+- CRO1/CRO2 national templates (62 pages): `h6` eyebrow after the `h1`, author
+  box `h6`/`h1`, testimonial names `h1`, roles `h2`.
+- Blog/CRO1 family (`LocationServedUsaAlcohol`, 13 per-drug templates,
+  `AlumniRehabProgram`, 67 pages): author box `h6`, "Table of Contents" `h4`.
+- Hardcoded pages: Home (15 `h1`, hero is an `h2` pair), PrivacyPolicy (also
+  `/terms-of-service`), ContactUs, MeetTheTeam, Elementor656, DrugIndex,
+  ReviewUsCallSupportCenter, not-found (no `h1`), OurFacilities (2 `h1`),
+  PpcMetaChatStandard, RehabAdmission, ClientOutcomesPageDev (skips).
+- Not prerendered, check live: `Blogs.tsx` (12 `h1` in source), `AuthorDetail`,
+  `facilityTemplate.ts`.
+
+Out of scope (listed for WordPress, no code change): 47 bare `<h4>` under `<h2>`
+in WordPress body HTML on 28 pages; escaped `&lt;p&gt;` inside geo card fields;
+404/empty pages (`/our_locations/*`, `/location-served/usa/ca`,
+`/location-served/usa/ca/northern`); `next.config.ts` redirects.
 
 ## The fix
 
-**Scope change (client decision, this session):** the client will provide
-their own API for the per-letter dynamic fetch later. Until then, ship the
-page with the glossary **statically showing letter A only** — no client-side
-fetch, no `/api/drug-index-letter` route yet. B-Z render visibly but
-disabled/greyed (not clickable, not a tab target). The `fetchDrugIndexLetter`
-helper built in Step 1 already proves the real data path end-to-end and is
-reused to pull A's data at render time; the dynamic letter-switching wiring
-(API route + client widget + full keyboard/tablist behavior) is a follow-up
-once the client's API is in hand — noted as Step 4 below, not built now.
+Zero visual change. Each element keeps its look through an `as-hN` class where
+N is its OLD level; every existing class stays.
 
-New route, following the existing hardcoded-page convention
-(`src/components/pages/PageName.tsx` + `src/app/[route]/page.tsx` +
-`page.css`).
+- Real headings move to the correct level: `h4` under an `h2` becomes
+  `h3 className="as-h4 ..."`.
+- Text that is not a heading (menu/footer titles, counters, names, roles,
+  labels, eyebrows, CTA lines, author box, popup title) becomes
+  `p className="as-hN ..."`.
+- Missing `h1`: promote the visible page title to `h1` with `as-h` of its old
+  level. Never a hidden `h1`.
+- `src/app/heading-levels.css` (imported in `layout.tsx` after `base.css`)
+  reproduces the `base.css` tag rules (`h1..h6` weight 500, line-height 1.2,
+  `margin-block: .5rem 1rem`, sizes 2.5/2/1.75/1.5/1.25/1rem) at specificity
+  0,0,2 via `body :is(p, div, h1..h6):where(.as-hN)`: beats the 0,0,1 tag rules
+  (`h2 {}`, `p {}`), loses to every Elementor class rule. The kit
+  (`elementor-kit-7`, on a wrapper div) sets no heading typography.
+- Tag-qualified rules that stop or start matching after a retag (e.g.
+  `.diff_title h1.elementor-heading-title`, `.elementor-NNN .elementor-element-x h2`)
+  get a scoped rule next to the component, no inline styles.
 
-- `src/components/pages/DrugIndex.tsx` — server component:
-  - Hero (ported from the `ContactUs.tsx` hero pattern, new images, "Drug
-    Index" heading, no subtext).
-  - Glossary section: `.index-glossary__alphabet` with all 26 letters, "A"
-    styled `.active`, B-Z styled `.disabled` (dimmed, `aria-disabled="true"`,
-    no click handler — plain server-rendered markup, no `'use client'`
-    needed for this reduced scope). `.index-glossary__results` renders the
-    letter-A grid from `fetchDrugIndexLetter('A')` (same shape as the live
-    page's SSR output); if that returns `null`, fall back to
-    `.index-glossary__empty` rather than crash the page.
-  - FAQ accordion (`FaqAccordion` with a hardcoded HTML blob matching its
-    heading/paragraph parser).
-  - The duplicated Contact Us/Jotform block, copied the same way every other
-    hardcoded page does it (not a shared component in this codebase).
-- `src/app/drug-index/page.tsx` + `page.css` — route entry, SEO metadata,
-  imports `page.css`, scoped `.elementor-109371` like the rest of the
-  Elementor-derived stylesheets; the `.index-glossary*` rules are global
-  (they're not Elementor-scoped on the source page either). CSS still
-  includes the `.active`/hover states for all letters (pixel parity), plus a
-  new `.index-glossary__letter.disabled` rule (dimmed, `cursor: default`,
-  hover suppressed).
-- Add `"drug-index"` to `ROUTED_SEGMENTS` in `src/app/[...slug]/page.tsx` so
-  the catch-all doesn't also try to prerender it.
-- Download the two hero images (`banner-left-img.png`, `banner-right-img.png`)
-  into `public/images/` as webp, same as every other hardcoded-page hero
-  image in this repo.
-
-Must not break: the `[...slug]` catch-all's `generateStaticParams` for every
-other route; any other page that already imports `FaqAccordion` or
-`WidgetInteractions`.
+Must not change: computed font-size, weight, family, line-height,
+letter-spacing, colour, text-transform, text-align, margins, padding, display,
+and box size of every heading or `as-h*` element at 1440/1024/390px.
 
 ## Build steps
 
-- [x] Step 1 - `fetchDrugIndexLetter` helper in `wordpress.ts` (nonce scrape +
-      cache, admin-ajax POST, timeout, retry-once-on-invalid-nonce, returns
-      `{href, title}[]` parsed from the WP HTML fragment or `null`). Also
-      fixed `decodeEntities` to unescape `&#038;`.
-      Done when: calling it locally for letter "A"/"B" returns the same links
-      seen on the live page. Verified live against the CMS.
-- [x] Step 2 - `DrugIndex.tsx` page component: hero, glossary section
-      (alphabet bar with A active / B-Z disabled, results grid from
-      `fetchDrugIndexLetter('A')`), FAQ, Contact Us/Jotform block.
-      Done when: the section renders real letter-A links server-side with no
-      client JS, B-Z are visibly disabled, nothing throws if WordPress is
-      unreachable (falls back to the empty state).
-- [x] Step 3 - `page.tsx` + `page.css`, downloaded hero images,
-      `ROUTED_SEGMENTS` update.
-      Done when: `pnpm typecheck` and `pnpm build` pass, and a full-page
-      screenshot of `/drug-index` at 1440/900/390px matches the live CMS page
-      (hero, alphabet bar, A's grid, FAQ, Contact Us block). Typecheck/build
-      verified; screenshot comparison blocked — see note below.
-- [ ] Step 4 (follow-up, not built now) - once the client provides their API:
-      wire B-Z to a real per-letter fetch (API route or direct call to their
-      endpoint) and a `'use client'` widget with the skeleton/abort/roving-
-      tabindex behavior from the captured WP JS.
+- [x] Step 1 - `heading-levels.css` + import in `layout.tsx`.
+      Done when: a `p.as-hN` and an `hN` side by side in the running app have
+      identical computed styles for N=1..6; tsc passes.
+- [x] Step 2 - Shared chrome: `PrimaryNav.tsx` column titles, `Footer.tsx`
+      column titles, `ExitIntentPopup.tsx` title -> `p.as-hN`; same for the
+      header/footer copies inside `layouts/Layout.tsx`, `Layout-7.tsx`,
+      `Layout-13.tsx`.
+- [x] Step 3 - Facility cards block in the 41 files: titles `h3.as-h1`,
+      labels `p.as-h2`.
+- [x] Step 4 - Geo templates (22 files): counters `p.as-h3`, feature cards
+      `h3.as-h4`, stat numbers `p.as-h2`, stat labels `p.as-h4`, staff
+      name/role `p.as-h2`.
+- [x] Step 5 - CRO1 and CRO2 national templates, plus `LocationServedUsa`
+      (the fallback template, same blocks): eyebrow and author box
+      `p.as-h6`, TOC title `p.as-h4`, testimonial names `p.as-h1`, roles
+      `p.as-h2`.
+- [x] Step 6 - Blog/CRO1 family (14 files): title `h1.as-h2`, post date
+      `p.as-h2`, author box `p.as-h6`, sidebar "Recent Articles" `p.as-h3`
+      and items `p.as-h4`, TOC title `p.as-h4`.
+- [x] Step 7 - Home: hero pair (desktop/mobile copies, one hidden per
+      breakpoint) both `h1.as-h2` by owner decision; staff `p.as-h2`;
+      `.diff_title` slides `h3.as-h1` with the two `.diff_title h1...`
+      selectors in `src/app/page.css` moved to `h3`.
+- [x] Step 8 - PrivacyPolicy (`/privacy-policy`, `/terms-of-service`): hero
+      pair both `h1.as-h2` (same decision as Home), testimonial names
+      `p.as-h1`, roles `p.as-h2`.
+- [x] Step 9 - Remaining hardcoded pages and not-found: page titles promoted
+      to `h1.as-h2` (ContactUs, MeetTheTeam, Elementor656, DrugIndex,
+      ReviewUs, not-found); OurFacilities second `h1` -> `h2.as-h1`; labels,
+      badges, names, roles and steps -> `p.as-hN` (MeetTheTeam `AuthorCard`,
+      PpcMetaChatStandard, RehabAdmission, ClientOutcomesPageDev, ReviewUs).
+      Two name-margin rules in `meet-the-team/page.css` retargeted `h3` -> `p`.
+- [x] Step 10 - Dynamic routes: Blogs (card titles `h3.as-h1`, empty spacer
+      `h3` -> `div.as-h3`, scoped `5ef77ba h1` rule -> `h3`), AuthorDetail
+      (first/last name `p.as-h2`; marketing feature cards `h3.as-h4`),
+      facility template (title `h1.as-h2`, "Our Gallery" `p.as-h1` because
+      it sits above the title and an `h2` there preceded the `h1`, location
+      label `p.as-h3`).
+- [x] Step 11 - Full build, re-audit, WordPress/redirect/404 residual list.
+
+## Result
+
+Re-audit of the production build (2026-12-01): 441 of 498 prerendered pages
+clean (start: 20 of 444). No remaining issue comes from code.
+
+| Cause | Pages | Notes |
+|---|---|---|
+| WordPress body content | 44 | listed below |
+| Hero pair, 2 `h1` by owner decision | 3 | `/`, `/privacy-policy`, `/terms-of-service`; one copy is hidden per breakpoint |
+| 404 (WordPress returns null) | 10 | `/our_locations/*` |
+| Redirect sources | 0 | the 12 redirected `/location-served/usa/*` stubs now render clean too |
+
+Live (not prerendered) samples are clean: `/blogs/`, `/authors/*`, `/facility/*`.
+
+Side finding, not a heading issue: 154 geo pages show a literal `<p>` in
+feature-card text because the WordPress field value contains escaped HTML.
+
+### WordPress headings to fix
+
+| Page | Heading to fix in WordPress |
+|---|---|
+| /location-served/usa/adderall-addiction-treatment/blue-adderall-risks-withdrawal | h2->h4 "Is Adderall addictive?"; h2->h4 "How long does Adderall withdrawal last?" |
+| /location-served/usa/adderall-addiction-treatment/how-long-in-your-system | h2->h4 "Is Adderall addictive?"; h2->h4 "How long does Adderall withdrawal last?" |
+| /location-served/usa/adderall-addiction-treatment/withdrawal | h2->h4 "Is Adderall addictive?"; h2->h4 "How long does Adderall withdrawal last?"; h2->h4 "Can you stop taking Adderall cold turkey?" |
+| /location-served/usa/adhd | h2->h4 "What does ADHD stand for?"; h2->h4 "Inattentive symptoms" |
+| /location-served/usa/agoraphobia-disorder-treatment | h2->h4 "CBT (cognitive behavioral therapy)" |
+| /location-served/usa/alcohol/how-long-in-your-system | h2->h4 "Factors that affect alcohol metabolism" |
+| /location-served/usa/anavar-oxandrolone | h2->h4 "Risks for Women" |
+| /location-served/usa/antisocial-personality | h2->h4 "Psychotherapy" |
+| /location-served/usa/ativan-lorazepam/withdrawal | h2->h4 "How long does it take lorazepam to get out of your system?"; h2->h4 "Days 1 to 3" |
+| /location-served/usa/avoidant-personality-disorder-treatment | h2->h4 "Avoidant personality disorder medication" |
+| /location-served/usa/benzodiazepines-addiction-treatment/withdrawal | h2->h4 "First few days after stopping a benzo" |
+| /location-served/usa/borderline-personality-disorder | h2->h4 "How It Affects Daily Life"; h2->h4 "Common symptoms of BPD include:"; h2->h4 "Risk Factors for Borderline Personality Disorder"; h2->h4 "Psychotherapy" |
+| /location-served/usa/brief-psychotic-disorder-treatment | h2->h4 "Brief reactive psychosis – With a marked stressor"; h2->h4 "Can extreme stress cause psychosis?" |
+| /location-served/usa/cannabis-addiction-treatment/withdrawal | h2->h4 "How common are marijuana withdrawals?" |
+| /location-served/usa/delusional-disorder-treatment | h2->h4 "What are the signs and symptoms of delusional disorder?" |
+| /location-served/usa/dissociative-identity | h2->h4 "How Rare is DID?" |
+| /location-served/usa/family | h2->h4 "Behavioral Family Counseling"; h2->h4 "Emotional Reinforcement in Early Sobriety"; h2->h4 "The enabler"; h2->h4 "Hereditary Risk in Substance Use" |
+| /location-served/usa/fentanyl-addiction-treatment/addiction | h1->h3 "The “fenty fold” isn’t just a meme. It’s someone’s reality." |
+| /location-served/usa/fentanyl-addiction-treatment/fenty-fold | h1->h3 "The “fenty fold” isn’t just a meme. It’s someone’s reality." |
+| /location-served/usa/fentanyl-addiction-treatment/withdrawal | h1->h3 "The “fenty fold” isn’t just a meme. It’s someone’s reality." |
+| /location-served/usa/heroin-addiction-treatment | h2->h4 "Heroin Overdose and Polysubstance Use"; h2->h4 "FDA-Approved Medications to Treat Heroin Addiction" |
+| /location-served/usa/histrionic-personality-disorder-treatment | h2->h4 "Excessive Emotional Reactions"; h2->h4 "1. Family History and Genetics"; h2->h4 "Clinical Interview"; h2->h4 "Psychotherapy" |
+| /location-served/usa/kratom-addiction-treatment/addiction | h2->h4 "Can you withdraw from kratom?"; h2->h4 "How long does it take to detox from kratom fully?"; h2->h4 "How bad is kratom withdrawal?" |
+| /location-served/usa/kratom-addiction-treatment/withdrawal | h2->h4 "Can you withdraw from kratom?"; h2->h4 "How long does it take to detox from kratom fully?" |
+| /location-served/usa/lisdexamfetamine-vyvanse/withdrawal | h2->h4 "What happens if you stop taking Vyvanse suddenly?" |
+| /location-served/usa/lsd/addiction | extra h1 "LSD Addiction: Causes, Effects, and Treatment Options" (x2) |
+| /location-served/usa/lsd/ingredients | h2->h4 "Common Forms of LSD"; h2->h4 "Psychological and Physical Risks" |
+| /location-served/usa/major-depressive-disorder-treatment | h2->h4 "Genetic and Family History Factors"; h2->h4 "Physical Exams to Rule Out Other Causes"; h2->h4 "Cognitive Behavioral Therapy (CBT)" |
+| /location-served/usa/mat-therapy | h2->h4 "Definition and Core Purpose of MAT"; h2->h4 "Common Side Effects of Alcohol MAT Medications"; h2->h4 "Comparing Opioid MAT Options"; h2->h4 "Federal Laws Supporting Coverage (MHPAEA, ACA)" |
+| /location-served/usa/medical-detox | h2->h4 "1. Alcohol"; h2->h4 "Methadone" |
+| /location-served/usa/meth-addiction-treatment/addiction | h2->h4 "What does meth do to people after treatment begins?"; h2->h4 "Days 1 to 3 (onset phase)" |
+| /location-served/usa/meth-addiction-treatment/withdrawal | h2->h4 "Days 1 to 3 (onset phase)" |
+| /location-served/usa/mood-disorder-treatment | h2->h4 "Major Depressive Disorder (MDD)" |
+| /location-served/usa/narcissistic-personality-disorder-treatment | h2->h4 "What is NPD in terms of gender breakdown?" |
+| /location-served/usa/paraphrenia-treatment | h2->h4 "Neurological and brain changes"; h2->h4 "Paranoid delusions" |
+| /location-served/usa/personality-disorder | h2->h4 "Cluster A personality disorders" |
+| /location-served/usa/premenstrual-dysphoric-disorder | h2->h4 "Understanding Diagnostic Criteria"; h2->h4 "First-Line Medications: SSRIs"; h2->h4 "Early Recognition and Symptom Tracking" |
+| /location-served/usa/psychotic-disorder-treatment | h2->h4 "Schizophrenia" |
+| /location-served/usa/schizophrenia | h2->h4 "Schizophrenia Medication" |
+| /location-served/usa/seasonal-affective-disorder-treatment | h2->h4 "Emotional Symptoms"; h2->h4 "Mood Diaries and Seasonal Pattern Tracking"; h2->h4 "Psychotherapy for SAD" |
+| /location-served/usa/substance-induced-psychotic-disorder-treatment | h2->h4 "What drugs cause paranoia most often?" |
+| /location-served/usa/vs/dextroamphetamine-vs-adderall | h2->h4 "Dexedrine for Narcolepsy"; h2->h4 "Dexedrine Side Effects" |
+| /location-served/usa/zoloft/how-long-in-your-system | h2->h4 "Urine Test" |
+| /oxycontin-addiction-treatment/addiction | extra h1 starting "OxyContin Addiction: Comprehensive Outline of Oxycodone Use and" |
+
+
+Each step: `npx tsc --noEmit`, plus a style diff of 0 at 1440/1024/390px on a
+representative page per touched template (baseline captured before the edit).
+Style diffs run against `next start -p 3100` on a production build, not
+`next dev`: dev compiles every heavy template route into one process and dies at
+the 8 GB heap limit. WordPress-fed related-page cards (`.cards-wrapper`) are
+excluded from the diff because their titles rotate between ISR renders.
 
 ## Verify
 
-1. `pnpm typecheck` and `pnpm build` pass.
-2. Local prod server, `/drug-index`: letter A renders server-side (view
-   source has the real links, not a skeleton); B-Z are visibly disabled and
-   inert.
-3. Screenshots at 1440/900/390px match the live CMS page (alphabet bar
-   disabled-state styling aside).
-4. `/drug-index` is not duplicated by the `[...slug]` catch-all
-   (`generateStaticParams` for that route no longer includes it).
+1. `npx tsc --noEmit` and `pnpm build` pass.
+2. Re-audit: every page whose headings come from code has 1 `h1` and 0 skips.
+3. Style diff 0 on a representative page of every touched template at all 3 widths.
+4. Residual issues listed by cause (WordPress content with URLs, redirects, 404s).

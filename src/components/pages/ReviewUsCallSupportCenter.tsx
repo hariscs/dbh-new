@@ -13,10 +13,10 @@ export default function CallSupportCenter() {
               <div className="e-con-inner">
                 <div className="elementor-element elementor-element-857732e elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                   <div className="elementor-widget-container">
-                    <h2 className="elementor-heading-title elementor-size-default">
+                    <h1 className="as-h2 elementor-heading-title elementor-size-default">
                       Call Support Center
                       <span>Review</span>
-                    </h2>
+                    </h1>
                   </div>
                 </div>
                 <div className="elementor-element elementor-element-b251c4f elementor-widget elementor-widget-image" data-widget_type="image.default">
@@ -78,7 +78,7 @@ export default function CallSupportCenter() {
                 </div>
                 <div className="elementor-element elementor-element-babe7b3 elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                   <div className="elementor-widget-container">
-                    <h4 className="elementor-heading-title elementor-size-default">Network of Treatment Centers</h4>
+                    <p className="as-h4 elementor-heading-title elementor-size-default">Network of Treatment Centers</p>
                   </div>
                 </div>
                 <div className="elementor-element elementor-element-a928647 elementor-widget elementor-widget-image" data-widget_type="image.default">

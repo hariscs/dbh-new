@@ -34,7 +34,7 @@ export default async function DrugIndex() {
                 <div className="e-con-inner">
                   <div className="elementor-element elementor-element-ec1bab1 elementor-widget elementor-widget-heading">
                     <div className="elementor-widget-container">
-                      <h2 className="elementor-heading-title elementor-size-default">Drug Index</h2>
+                      <h1 className="as-h2 elementor-heading-title elementor-size-default">Drug Index</h1>
                     </div>
                   </div>
                 </div>

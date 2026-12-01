@@ -21,9 +21,9 @@ export default function PrivacyPolicyPillar({
                 <div className="elementor-element elementor-element-5766699 e-con-full e-flex e-con e-child">
                   <div className="elementor-element elementor-element-c7ce012 banner_head elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                     <div className="elementor-widget-container">
-                      <h2 className="elementor-heading-title elementor-size-default">
+                      <h1 className="as-h2 elementor-heading-title elementor-size-default">
                         District Behavioral Health <strong>{heading}</strong>
-                      </h2>
+                      </h1>
                     </div>
                   </div>
                 </div>
@@ -39,10 +39,10 @@ export default function PrivacyPolicyPillar({
                 <div className="elementor-element elementor-element-cc1e3df e-con-full e-flex e-con e-child">
                   <div className="elementor-element elementor-element-4b66f59 banner_head elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                     <div className="elementor-widget-container">
-                      <h2 className="elementor-heading-title elementor-size-default">
+                      <h1 className="as-h2 elementor-heading-title elementor-size-default">
                         Distric Behavioral Health
                         <strong>{heading}</strong>
-                      </h2>
+                      </h1>
                     </div>
                   </div>
                 </div>
@@ -120,12 +120,12 @@ export default function PrivacyPolicyPillar({
                                   <div className="elementor-element elementor-element-1bdc3ce e-con-full e-flex e-con e-child">
                                     <div className="elementor-element elementor-element-f582852 elementor-widget elementor-widget-theme-post-title elementor-page-title elementor-widget-heading" data-widget_type="theme-post-title.default">
                                       <div className="elementor-widget-container">
-                                        <h1 className="elementor-heading-title elementor-size-default">Thomas daniel</h1>
+                                        <p className="as-h1 elementor-heading-title elementor-size-default">Thomas daniel</p>
                                       </div>
                                     </div>
                                     <div className="elementor-element elementor-element-a2c906b elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                       <div className="elementor-widget-container">
-                                        <h2 className="elementor-heading-title elementor-size-default">Senior Doctor</h2>
+                                        <p className="as-h2 elementor-heading-title elementor-size-default">Senior Doctor</p>
                                       </div>
                                     </div>
                                   </div>
@@ -157,12 +157,12 @@ export default function PrivacyPolicyPillar({
                                   <div className="elementor-element elementor-element-1bdc3ce e-con-full e-flex e-con e-child">
                                     <div className="elementor-element elementor-element-f582852 elementor-widget elementor-widget-theme-post-title elementor-page-title elementor-widget-heading" data-widget_type="theme-post-title.default">
                                       <div className="elementor-widget-container">
-                                        <h1 className="elementor-heading-title elementor-size-default">Mathew</h1>
+                                        <p className="as-h1 elementor-heading-title elementor-size-default">Mathew</p>
                                       </div>
                                     </div>
                                     <div className="elementor-element elementor-element-a2c906b elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                       <div className="elementor-widget-container">
-                                        <h2 className="elementor-heading-title elementor-size-default">Senior Doctor</h2>
+                                        <p className="as-h2 elementor-heading-title elementor-size-default">Senior Doctor</p>
                                       </div>
                                     </div>
                                   </div>

@@ -118,7 +118,7 @@ export default function RehabAdmission(props: Record<string, string>) {
                       <div className="elementor-element elementor-element-81f85ba e-con-full e-flex e-con e-child">
                         <div className="elementor-element elementor-element-0333cef elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                           <div className="elementor-widget-container">
-                            <h4 className="elementor-heading-title elementor-size-default">{item.title}</h4>
+                            <p className="as-h4 elementor-heading-title elementor-size-default">{item.title}</p>
                           </div>
                         </div>
                         <div className="elementor-element elementor-element-7649b79 elementor-widget elementor-widget-heading" data-widget_type="heading.default">

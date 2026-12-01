@@ -141,7 +141,7 @@ function TabPanel({ tab, active, idSuffix }: { tab: MenuTab; active: boolean; id
       {...(tab.showSidebar ? { "data-show-blogs": "1" } : {})}
     >
       {tab.sectionHeading && (
-        <h3 className="dbh-mega-content__heading">{tab.sectionHeading}</h3>
+        <p className="as-h3 dbh-mega-content__heading">{tab.sectionHeading}</p>
       )}
       <div className={`dbh-mega-cards dbh-mega-cards--${tab.cardStyle}`}>
         {tab.cardStyle === "columns" ? (

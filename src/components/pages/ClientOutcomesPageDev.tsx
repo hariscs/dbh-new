@@ -24,9 +24,9 @@ export default function ClientOutcomesPageDev(props: Record<string, string>) {
           </div>
           <div className="elementor-element elementor-element-bfd1aff elementor-widget elementor-widget-heading" data-widget_type="heading.default">
             <div className="elementor-widget-container">
-              <h3 className="elementor-heading-title elementor-size-default">
+              <p className="as-h3 elementor-heading-title elementor-size-default">
                 Recovery That Makes a Real Difference
-              </h3>
+              </p>
             </div>
           </div>
           <div className="elementor-element elementor-element-de24d69 elementor-widget elementor-widget-text-editor" data-widget_type="text-editor.default">
@@ -240,9 +240,9 @@ export default function ClientOutcomesPageDev(props: Record<string, string>) {
                           <div className="elementor-widget-container">
                             <div className="elementor-image-box-wrapper">
                               <div className="elementor-image-box-content">
-                                <h3 className="elementor-image-box-title">
+                                <p className="as-h3 elementor-image-box-title">
                                   Jake Reinert
-                                </h3>
+                                </p>
                                 <p className="elementor-image-box-description">
                                   2 months ago
                                 </p>
@@ -349,9 +349,9 @@ export default function ClientOutcomesPageDev(props: Record<string, string>) {
                           <div className="elementor-widget-container">
                             <div className="elementor-image-box-wrapper">
                               <div className="elementor-image-box-content">
-                                <h3 className="elementor-image-box-title">
+                                <p className="as-h3 elementor-image-box-title">
                                   Ash F
-                                </h3>
+                                </p>
                                 <p className="elementor-image-box-description">
                                   3 months ago
                                 </p>
@@ -455,9 +455,9 @@ export default function ClientOutcomesPageDev(props: Record<string, string>) {
                           <div className="elementor-widget-container">
                             <div className="elementor-image-box-wrapper">
                               <div className="elementor-image-box-content">
-                                <h3 className="elementor-image-box-title">
+                                <p className="as-h3 elementor-image-box-title">
                                   samantha safier
-                                </h3>
+                                </p>
                                 <p className="elementor-image-box-description">
                                   2 months ago
 
@@ -562,9 +562,9 @@ export default function ClientOutcomesPageDev(props: Record<string, string>) {
                           <div className="elementor-widget-container">
                             <div className="elementor-image-box-wrapper">
                               <div className="elementor-image-box-content">
-                                <h3 className="elementor-image-box-title">
+                                <p className="as-h3 elementor-image-box-title">
                                   zachcolbert
-                                </h3>
+                                </p>
                                 <p className="elementor-image-box-description">
                                   7 July 2024
                                 </p>
@@ -668,9 +668,9 @@ export default function ClientOutcomesPageDev(props: Record<string, string>) {
                           <div className="elementor-widget-container">
                             <div className="elementor-image-box-wrapper">
                               <div className="elementor-image-box-content">
-                                <h3 className="elementor-image-box-title">
+                                <p className="as-h3 elementor-image-box-title">
                                   Gino Buffardi
-                                </h3>
+                                </p>
                                 <p className="elementor-image-box-description">
                                   3 months ago
                                 </p>
@@ -774,9 +774,9 @@ export default function ClientOutcomesPageDev(props: Record<string, string>) {
                           <div className="elementor-widget-container">
                             <div className="elementor-image-box-wrapper">
                               <div className="elementor-image-box-content">
-                                <h3 className="elementor-image-box-title">
+                                <p className="as-h3 elementor-image-box-title">
                                   gina Calderone
-                                </h3>
+                                </p>
                                 <p className="elementor-image-box-description">
                                   5 days ago
                                 </p>
@@ -810,9 +810,9 @@ export default function ClientOutcomesPageDev(props: Record<string, string>) {
           <div className="elementor-element elementor-element-cfeb3bb elementor-widget elementor-widget-counter" data-widget_type="counter.default">
             <div className="elementor-widget-container">
               <div className="elementor-counter">
-                <h3 className="elementor-counter-title">
+                <p className="as-h3 elementor-counter-title">
                   Treatment Program Using GRO
-                </h3>
+                </p>
                 <div className="elementor-counter-number-wrapper">
                   <span className="elementor-counter-number">
                     0

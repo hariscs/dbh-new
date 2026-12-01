@@ -1,0 +1,14 @@
+body :is(p, div, h1, h2, h3, h4, h5, h6):where(.as-h1, .as-h2, .as-h3, .as-h4, .as-h5, .as-h6) {
+  color: inherit;
+  font-family: inherit;
+  font-weight: 500;
+  line-height: 1.2;
+  margin-block: 0.5rem 1rem;
+}
+
+body :is(p, div, h1, h2, h3, h4, h5, h6):where(.as-h1) { font-size: 2.5rem; }
+body :is(p, div, h1, h2, h3, h4, h5, h6):where(.as-h2) { font-size: 2rem; }
+body :is(p, div, h1, h2, h3, h4, h5, h6):where(.as-h3) { font-size: 1.75rem; }
+body :is(p, div, h1, h2, h3, h4, h5, h6):where(.as-h4) { font-size: 1.5rem; }
+body :is(p, div, h1, h2, h3, h4, h5, h6):where(.as-h5) { font-size: 1.25rem; }
+body :is(p, div, h1, h2, h3, h4, h5, h6):where(.as-h6) { font-size: 1rem; }
