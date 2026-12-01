@@ -46,9 +46,9 @@ export default function LocationServedUsaLisdexamfetamineVyvanse(props: Record<s
           {postDate && (
           <div className="elementor-element elementor-element-4710631 elementor-widget elementor-widget-heading" data-widget_type="heading.default">
             <div className="elementor-widget-container">
-              <h2 className="elementor-heading-title elementor-size-default">
+              <p className="as-h2 elementor-heading-title elementor-size-default">
                 {postDate}
-              </h2>
+              </p>
             </div>
           </div>
           )}
@@ -56,9 +56,9 @@ export default function LocationServedUsaLisdexamfetamineVyvanse(props: Record<s
         <div className="elementor-element elementor-element-01eaf37 e-con-full e-flex e-con e-child">
           <div className="elementor-element elementor-element-06e6a27 elementor-widget elementor-widget-heading" data-widget_type="heading.default">
             <div className="elementor-widget-container">
-              <h2 className="elementor-heading-title elementor-size-default">
+              <h1 className="as-h2 elementor-heading-title elementor-size-default">
                 Vyvanse {topic_2}: Symptoms, Timeline, and Treatment
-              </h2>
+              </h1>
             </div>
           </div>
           <div className="elementor-element elementor-element-4ce7498 e-con-full e-flex e-con e-child">
@@ -70,10 +70,10 @@ export default function LocationServedUsaLisdexamfetamineVyvanse(props: Record<s
                   </div>
                   <div className="elementor-author-box__text">
                     <div>
-                      <h6 className="elementor-author-box__name">
+                      <p className="as-h6 elementor-author-box__name">
                         
 							Written By:						
-                      </h6>
+                      </p>
                     </div>
                     <div className="elementor-author-box__bio">
                       <p>
@@ -92,10 +92,10 @@ export default function LocationServedUsaLisdexamfetamineVyvanse(props: Record<s
                   </div>
                   <div className="elementor-author-box__text">
                     <div>
-                      <h6 className="elementor-author-box__name">
+                      <p className="as-h6 elementor-author-box__name">
                         
 							Content Manager:						
-                      </h6>
+                      </p>
                     </div>
                     <div className="elementor-author-box__bio">
                       <p>
@@ -114,10 +114,10 @@ export default function LocationServedUsaLisdexamfetamineVyvanse(props: Record<s
                   </div>
                   <div className="elementor-author-box__text">
                     <div>
-                      <h6 className="elementor-author-box__name">
+                      <p className="as-h6 elementor-author-box__name">
                         
 							Editor:						
-                      </h6>
+                      </p>
                     </div>
                     <div className="elementor-author-box__bio">
                       <p>
@@ -142,9 +142,9 @@ export default function LocationServedUsaLisdexamfetamineVyvanse(props: Record<s
         <div className="elementor-element elementor-element-4f679a0 e-con-full elementor-hidden-desktop elementor-hidden-tablet e-flex e-con e-child" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
           <div className="elementor-element elementor-element-f84dccc elementor-widget elementor-widget-heading" data-widget_type="heading.default">
             <div className="elementor-widget-container">
-              <h3 className="elementor-heading-title elementor-size-default">
+              <p className="as-h3 elementor-heading-title elementor-size-default">
                 Recent Articles
-              </h3>
+              </p>
             </div>
           </div>
           <div className="elementor-element elementor-element-6284591 elementor-grid-1 elementor-widget__width-inherit elementor-grid-tablet-1 elementor-grid-mobile-1 elementor-widget elementor-widget-loop-grid" data-settings="{&quot;template_id&quot;:&quot;2852&quot;,&quot;columns&quot;:1,&quot;row_gap&quot;:{&quot;unit&quot;:&quot;px&quot;,&quot;size&quot;:0,&quot;sizes&quot;:[]},&quot;columns_tablet&quot;:1,&quot;_skin&quot;:&quot;post&quot;,&quot;columns_mobile&quot;:&quot;1&quot;,&quot;edit_handle_selector&quot;:&quot;[data-elementor-type=\\&quot;loop-item\\&quot;]&quot;,&quot;row_gap_tablet&quot;:{&quot;unit&quot;:&quot;px&quot;,&quot;size&quot;:&quot;&quot;,&quot;sizes&quot;:[]},&quot;row_gap_mobile&quot;:{&quot;unit&quot;:&quot;px&quot;,&quot;size&quot;:&quot;&quot;,&quot;sizes&quot;:[]}}" data-widget_type="loop-grid.post">
@@ -157,18 +157,18 @@ export default function LocationServedUsaLisdexamfetamineVyvanse(props: Record<s
                       <div className="elementor-element elementor-element-1bd46d6 e-con-full e-flex e-con e-child">
                         <div className="elementor-element elementor-element-9306941 elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                           <div className="elementor-widget-container">
-                            <h4 className="elementor-heading-title elementor-size-default">
+                            <p className="as-h4 elementor-heading-title elementor-size-default">
                               May 18, 2026
-                            </h4>
+                            </p>
                           </div>
                         </div>
                         <div className="elementor-element elementor-element-60257dd elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                           <div className="elementor-widget-container">
-                            <h4 className="elementor-heading-title elementor-size-default">
+                            <p className="as-h4 elementor-heading-title elementor-size-default">
                               <Link href="/location-served/usa/clonazepam-addiction-treatment/">
                                 Clonazepam/Addiction (DrugUse Blog National)
                               </Link>
-                            </h4>
+                            </p>
                           </div>
                         </div>
                       </div>
@@ -182,18 +182,18 @@ export default function LocationServedUsaLisdexamfetamineVyvanse(props: Record<s
                       <div className="elementor-element elementor-element-1bd46d6 e-con-full e-flex e-con e-child">
                         <div className="elementor-element elementor-element-9306941 elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                           <div className="elementor-widget-container">
-                            <h4 className="elementor-heading-title elementor-size-default">
+                            <p className="as-h4 elementor-heading-title elementor-size-default">
                               May 18, 2026
-                            </h4>
+                            </p>
                           </div>
                         </div>
                         <div className="elementor-element elementor-element-60257dd elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                           <div className="elementor-widget-container">
-                            <h4 className="elementor-heading-title elementor-size-default">
+                            <p className="as-h4 elementor-heading-title elementor-size-default">
                               <Link href="/location-served/usa/clonidine-addiction-treatment/">
                                 Clonidine/Addiction (DrugUse Blog National)
                               </Link>
-                            </h4>
+                            </p>
                           </div>
                         </div>
                       </div>
@@ -207,18 +207,18 @@ export default function LocationServedUsaLisdexamfetamineVyvanse(props: Record<s
                       <div className="elementor-element elementor-element-1bd46d6 e-con-full e-flex e-con e-child">
                         <div className="elementor-element elementor-element-9306941 elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                           <div className="elementor-widget-container">
-                            <h4 className="elementor-heading-title elementor-size-default">
+                            <p className="as-h4 elementor-heading-title elementor-size-default">
                               May 18, 2026
-                            </h4>
+                            </p>
                           </div>
                         </div>
                         <div className="elementor-element elementor-element-60257dd elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                           <div className="elementor-widget-container">
-                            <h4 className="elementor-heading-title elementor-size-default">
+                            <p className="as-h4 elementor-heading-title elementor-size-default">
                               <Link href="/location-served/usa/codeine-addiction-treatment/">
                                 Codeine/Addiction (DrugUse Blog National)
                               </Link>
-                            </h4>
+                            </p>
                           </div>
                         </div>
                       </div>
@@ -325,10 +325,10 @@ export default function LocationServedUsaLisdexamfetamineVyvanse(props: Record<s
             <div className="elementor-element elementor-element-8fec590 elementor-toc--content-ellipsis elementor-toc--minimized-on-tablet elementor-widget elementor-widget-table-of-contents" data-settings="{&quot;headings_by_tags&quot;:[&quot;h2&quot;],&quot;container&quot;:&quot;.content-area&quot;,&quot;exclude_headings_by_selector&quot;:[],&quot;no_headings_message&quot;:&quot;No headings were found on this page.&quot;,&quot;collapse_subitems&quot;:&quot;yes&quot;,&quot;marker_view&quot;:&quot;numbers&quot;,&quot;minimize_box&quot;:&quot;yes&quot;,&quot;minimized_on&quot;:&quot;tablet&quot;,&quot;hierarchical_view&quot;:&quot;yes&quot;,&quot;min_height&quot;:{&quot;unit&quot;:&quot;px&quot;,&quot;size&quot;:&quot;&quot;,&quot;sizes&quot;:[]},&quot;min_height_tablet&quot;:{&quot;unit&quot;:&quot;px&quot;,&quot;size&quot;:&quot;&quot;,&quot;sizes&quot;:[]},&quot;min_height_mobile&quot;:{&quot;unit&quot;:&quot;px&quot;,&quot;size&quot;:&quot;&quot;,&quot;sizes&quot;:[]}}" data-widget_type="table-of-contents.default">
               <div className="elementor-widget-container">
                 <div className="elementor-toc__header">
-                  <h4 className="elementor-toc__header-title">
+                  <p className="as-h4 elementor-toc__header-title">
                     
 				Table of Contents			
-                  </h4>
+                  </p>
                   <div className="elementor-toc__toggle-button elementor-toc__toggle-button--expand" role="button" tabIndex={0} aria-controls="elementor-toc__8fec590" aria-expanded="true" aria-label="Open table of contents">
                     <svg aria-hidden="true" className="e-font-icon-svg e-fas-chevron-down" viewBox="0 0 448 512">
                       <path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"></path>
@@ -413,9 +413,9 @@ export default function LocationServedUsaLisdexamfetamineVyvanse(props: Record<s
           <div className="elementor-element elementor-element-a1a4b07 e-con-full elementor-hidden-mobile e-flex e-con e-child" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
             <div className="elementor-element elementor-element-5831372 elementor-widget elementor-widget-heading" data-widget_type="heading.default">
               <div className="elementor-widget-container">
-                <h3 className="elementor-heading-title elementor-size-default">
+                <p className="as-h3 elementor-heading-title elementor-size-default">
                   Recent Articles
-                </h3>
+                </p>
               </div>
             </div>
             <div className="elementor-element elementor-element-5a4052d elementor-grid-1 elementor-widget__width-inherit elementor-grid-tablet-1 elementor-grid-mobile-1 elementor-widget elementor-widget-loop-grid" data-settings="{&quot;template_id&quot;:&quot;2852&quot;,&quot;columns&quot;:1,&quot;row_gap&quot;:{&quot;unit&quot;:&quot;px&quot;,&quot;size&quot;:0,&quot;sizes&quot;:[]},&quot;columns_tablet&quot;:1,&quot;_skin&quot;:&quot;post&quot;,&quot;columns_mobile&quot;:&quot;1&quot;,&quot;edit_handle_selector&quot;:&quot;[data-elementor-type=\\&quot;loop-item\\&quot;]&quot;,&quot;row_gap_tablet&quot;:{&quot;unit&quot;:&quot;px&quot;,&quot;size&quot;:&quot;&quot;,&quot;sizes&quot;:[]},&quot;row_gap_mobile&quot;:{&quot;unit&quot;:&quot;px&quot;,&quot;size&quot;:&quot;&quot;,&quot;sizes&quot;:[]}}" data-widget_type="loop-grid.post">
@@ -428,18 +428,18 @@ export default function LocationServedUsaLisdexamfetamineVyvanse(props: Record<s
                         <div className="elementor-element elementor-element-1bd46d6 e-con-full e-flex e-con e-child">
                           <div className="elementor-element elementor-element-9306941 elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                             <div className="elementor-widget-container">
-                              <h4 className="elementor-heading-title elementor-size-default">
+                              <p className="as-h4 elementor-heading-title elementor-size-default">
                                 May 18, 2026
-                              </h4>
+                              </p>
                             </div>
                           </div>
                           <div className="elementor-element elementor-element-60257dd elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                             <div className="elementor-widget-container">
-                              <h4 className="elementor-heading-title elementor-size-default">
+                              <p className="as-h4 elementor-heading-title elementor-size-default">
                                 <Link href="/location-served/usa/clonazepam-addiction-treatment/">
                                   Clonazepam/Addiction (DrugUse Blog National)
                                 </Link>
-                              </h4>
+                              </p>
                             </div>
                           </div>
                         </div>
@@ -453,18 +453,18 @@ export default function LocationServedUsaLisdexamfetamineVyvanse(props: Record<s
                         <div className="elementor-element elementor-element-1bd46d6 e-con-full e-flex e-con e-child">
                           <div className="elementor-element elementor-element-9306941 elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                             <div className="elementor-widget-container">
-                              <h4 className="elementor-heading-title elementor-size-default">
+                              <p className="as-h4 elementor-heading-title elementor-size-default">
                                 May 18, 2026
-                              </h4>
+                              </p>
                             </div>
                           </div>
                           <div className="elementor-element elementor-element-60257dd elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                             <div className="elementor-widget-container">
-                              <h4 className="elementor-heading-title elementor-size-default">
+                              <p className="as-h4 elementor-heading-title elementor-size-default">
                                 <Link href="/location-served/usa/clonidine-addiction-treatment/">
                                   Clonidine/Addiction (DrugUse Blog National)
                                 </Link>
-                              </h4>
+                              </p>
                             </div>
                           </div>
                         </div>
@@ -478,18 +478,18 @@ export default function LocationServedUsaLisdexamfetamineVyvanse(props: Record<s
                         <div className="elementor-element elementor-element-1bd46d6 e-con-full e-flex e-con e-child">
                           <div className="elementor-element elementor-element-9306941 elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                             <div className="elementor-widget-container">
-                              <h4 className="elementor-heading-title elementor-size-default">
+                              <p className="as-h4 elementor-heading-title elementor-size-default">
                                 May 18, 2026
-                              </h4>
+                              </p>
                             </div>
                           </div>
                           <div className="elementor-element elementor-element-60257dd elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                             <div className="elementor-widget-container">
-                              <h4 className="elementor-heading-title elementor-size-default">
+                              <p className="as-h4 elementor-heading-title elementor-size-default">
                                 <Link href="/location-served/usa/codeine-addiction-treatment/">
                                   Codeine/Addiction (DrugUse Blog National)
                                 </Link>
-                              </h4>
+                              </p>
                             </div>
                           </div>
                         </div>
@@ -564,32 +564,32 @@ export default function LocationServedUsaLisdexamfetamineVyvanse(props: Record<s
                                     <div className="elementor-element elementor-element-ec5ace6 e-con-full e-flex e-con e-child">
                                       <div className="elementor-element elementor-element-f407a3e elementor-widget elementor-widget-theme-post-title elementor-page-title elementor-widget-heading" data-widget_type="theme-post-title.default">
                                         <div className="elementor-widget-container">
-                                          <h1 className="elementor-heading-title elementor-size-default">
+                                          <h3 className="as-h1 elementor-heading-title elementor-size-default">
                                             <a href="https://www.renaissancerecovery.com/drug/rehab/tennessee/davidson-county/nashville/?utm_source=districtbehavioralhealth.com&utm_medium=referral">
                                               Renaissance Recovery Nashville, TN
                                             </a>
-                                          </h1>
+                                          </h3>
                                         </div>
                                       </div>
                                       <div className="elementor-element elementor-element-e78a91f elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                         <div className="elementor-widget-container">
-                                          <h2 className="elementor-heading-title elementor-size-default">
+                                          <p className="as-h2 elementor-heading-title elementor-size-default">
                                             Nashville, TN
-                                          </h2>
+                                          </p>
                                         </div>
                                       </div>
                                       <div className="elementor-element elementor-element-7923f7e elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                         <div className="elementor-widget-container">
-                                          <h2 className="elementor-heading-title elementor-size-default">
+                                          <p className="as-h2 elementor-heading-title elementor-size-default">
                                             SUD | Mental Health
-                                          </h2>
+                                          </p>
                                         </div>
                                       </div>
                                       <div className="elementor-element elementor-element-7c4fb1a elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                         <div className="elementor-widget-container">
-                                          <h2 className="elementor-heading-title elementor-size-default">
+                                          <p className="as-h2 elementor-heading-title elementor-size-default">
                                             PHP | IOP | OP
-                                          </h2>
+                                          </p>
                                         </div>
                                       </div>
                                     </div>
@@ -626,32 +626,32 @@ export default function LocationServedUsaLisdexamfetamineVyvanse(props: Record<s
                                     <div className="elementor-element elementor-element-ec5ace6 e-con-full e-flex e-con e-child">
                                       <div className="elementor-element elementor-element-f407a3e elementor-widget elementor-widget-theme-post-title elementor-page-title elementor-widget-heading" data-widget_type="theme-post-title.default">
                                         <div className="elementor-widget-container">
-                                          <h1 className="elementor-heading-title elementor-size-default">
+                                          <h3 className="as-h1 elementor-heading-title elementor-size-default">
                                             <a href="https://www.renaissancerecovery.com/drug/rehab/california/orange-county/?utm_source=districtbehavioralhealth.com&utm_medium=referral">
                                               Renaissance Recovery {address_county}, CA
                                             </a>
-                                          </h1>
+                                          </h3>
                                         </div>
                                       </div>
                                       <div className="elementor-element elementor-element-e78a91f elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                         <div className="elementor-widget-container">
-                                          <h2 className="elementor-heading-title elementor-size-default">
+                                          <p className="as-h2 elementor-heading-title elementor-size-default">
                                             Fountain Valley, CA
-                                          </h2>
+                                          </p>
                                         </div>
                                       </div>
                                       <div className="elementor-element elementor-element-7923f7e elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                         <div className="elementor-widget-container">
-                                          <h2 className="elementor-heading-title elementor-size-default">
+                                          <p className="as-h2 elementor-heading-title elementor-size-default">
                                             SUD | Mental Health 
-                                          </h2>
+                                          </p>
                                         </div>
                                       </div>
                                       <div className="elementor-element elementor-element-7c4fb1a elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                         <div className="elementor-widget-container">
-                                          <h2 className="elementor-heading-title elementor-size-default">
+                                          <p className="as-h2 elementor-heading-title elementor-size-default">
                                             PHP | IOP | OP
-                                          </h2>
+                                          </p>
                                         </div>
                                       </div>
                                     </div>
@@ -688,32 +688,32 @@ export default function LocationServedUsaLisdexamfetamineVyvanse(props: Record<s
                                     <div className="elementor-element elementor-element-ec5ace6 e-con-full e-flex e-con e-child">
                                       <div className="elementor-element elementor-element-f407a3e elementor-widget elementor-widget-theme-post-title elementor-page-title elementor-widget-heading" data-widget_type="theme-post-title.default">
                                         <div className="elementor-widget-container">
-                                          <h1 className="elementor-heading-title elementor-size-default">
+                                          <h3 className="as-h1 elementor-heading-title elementor-size-default">
                                             <a href="https://www.renaissancerecovery.com/drug/rehab/florida/palm-beach/?utm_source=districtbehavioralhealth.com&utm_medium=referral">
                                               Renaissance Recovery Palm Beach, FL
                                             </a>
-                                          </h1>
+                                          </h3>
                                         </div>
                                       </div>
                                       <div className="elementor-element elementor-element-e78a91f elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                         <div className="elementor-widget-container">
-                                          <h2 className="elementor-heading-title elementor-size-default">
+                                          <p className="as-h2 elementor-heading-title elementor-size-default">
                                             Lantana, FL | Lake Worth, FL 
-                                          </h2>
+                                          </p>
                                         </div>
                                       </div>
                                       <div className="elementor-element elementor-element-7923f7e elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                         <div className="elementor-widget-container">
-                                          <h2 className="elementor-heading-title elementor-size-default">
+                                          <p className="as-h2 elementor-heading-title elementor-size-default">
                                             SUD | Mental Health 
-                                          </h2>
+                                          </p>
                                         </div>
                                       </div>
                                       <div className="elementor-element elementor-element-7c4fb1a elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                         <div className="elementor-widget-container">
-                                          <h2 className="elementor-heading-title elementor-size-default">
+                                          <p className="as-h2 elementor-heading-title elementor-size-default">
                                             PHP | IOP | OP
-                                          </h2>
+                                          </p>
                                         </div>
                                       </div>
                                     </div>
@@ -750,32 +750,32 @@ export default function LocationServedUsaLisdexamfetamineVyvanse(props: Record<s
                                     <div className="elementor-element elementor-element-ec5ace6 e-con-full e-flex e-con e-child">
                                       <div className="elementor-element elementor-element-f407a3e elementor-widget elementor-widget-theme-post-title elementor-page-title elementor-widget-heading" data-widget_type="theme-post-title.default">
                                         <div className="elementor-widget-container">
-                                          <h1 className="elementor-heading-title elementor-size-default">
+                                          <h3 className="as-h1 elementor-heading-title elementor-size-default">
                                             <a href="https://www.gratitudelodge.com/drug-rehab/california/los-angeles/long-beach/?utm_source=districtbehavioralhealth.com&utm_medium=referral">
                                               Gratitude Lodge – Long Beach, CA
                                             </a>
-                                          </h1>
+                                          </h3>
                                         </div>
                                       </div>
                                       <div className="elementor-element elementor-element-e78a91f elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                         <div className="elementor-widget-container">
-                                          <h2 className="elementor-heading-title elementor-size-default">
+                                          <p className="as-h2 elementor-heading-title elementor-size-default">
                                             Long Beach, CA
-                                          </h2>
+                                          </p>
                                         </div>
                                       </div>
                                       <div className="elementor-element elementor-element-7923f7e elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                         <div className="elementor-widget-container">
-                                          <h2 className="elementor-heading-title elementor-size-default">
+                                          <p className="as-h2 elementor-heading-title elementor-size-default">
                                             SUD
-                                          </h2>
+                                          </p>
                                         </div>
                                       </div>
                                       <div className="elementor-element elementor-element-7c4fb1a elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                         <div className="elementor-widget-container">
-                                          <h2 className="elementor-heading-title elementor-size-default">
+                                          <p className="as-h2 elementor-heading-title elementor-size-default">
                                             Detox | Inpatient Residential
-                                          </h2>
+                                          </p>
                                         </div>
                                       </div>
                                     </div>
@@ -812,32 +812,32 @@ export default function LocationServedUsaLisdexamfetamineVyvanse(props: Record<s
                                     <div className="elementor-element elementor-element-ec5ace6 e-con-full e-flex e-con e-child">
                                       <div className="elementor-element elementor-element-f407a3e elementor-widget elementor-widget-theme-post-title elementor-page-title elementor-widget-heading" data-widget_type="theme-post-title.default">
                                         <div className="elementor-widget-container">
-                                          <h1 className="elementor-heading-title elementor-size-default">
+                                          <h3 className="as-h1 elementor-heading-title elementor-size-default">
                                             <a href="https://www.gratitudelodge.com/drug-rehab/california/orange-county/?utm_source=districtbehavioralhealth.com&utm_medium=referral">
                                               Gratitude Lodge – {address_county}, CA
                                             </a>
-                                          </h1>
+                                          </h3>
                                         </div>
                                       </div>
                                       <div className="elementor-element elementor-element-e78a91f elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                         <div className="elementor-widget-container">
-                                          <h2 className="elementor-heading-title elementor-size-default">
+                                          <p className="as-h2 elementor-heading-title elementor-size-default">
                                             {address_county}, CA
-                                          </h2>
+                                          </p>
                                         </div>
                                       </div>
                                       <div className="elementor-element elementor-element-7923f7e elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                         <div className="elementor-widget-container">
-                                          <h2 className="elementor-heading-title elementor-size-default">
+                                          <p className="as-h2 elementor-heading-title elementor-size-default">
                                             SUD
-                                          </h2>
+                                          </p>
                                         </div>
                                       </div>
                                       <div className="elementor-element elementor-element-7c4fb1a elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                         <div className="elementor-widget-container">
-                                          <h2 className="elementor-heading-title elementor-size-default">
+                                          <p className="as-h2 elementor-heading-title elementor-size-default">
                                             Detox | Inpatient Residential
-                                          </h2>
+                                          </p>
                                         </div>
                                       </div>
                                     </div>
@@ -874,32 +874,32 @@ export default function LocationServedUsaLisdexamfetamineVyvanse(props: Record<s
                                     <div className="elementor-element elementor-element-ec5ace6 e-con-full e-flex e-con e-child">
                                       <div className="elementor-element elementor-element-f407a3e elementor-widget elementor-widget-theme-post-title elementor-page-title elementor-widget-heading" data-widget_type="theme-post-title.default">
                                         <div className="elementor-widget-container">
-                                          <h1 className="elementor-heading-title elementor-size-default">
+                                          <h3 className="as-h1 elementor-heading-title elementor-size-default">
                                             <a href="https://www.gratitudelodge.com/drug-rehab/california/orange-county/newport-beach/?utm_source=districtbehavioralhealth.com&utm_medium=referral">
                                               Gratitude Lodge – Newport Beach, CA
                                             </a>
-                                          </h1>
+                                          </h3>
                                         </div>
                                       </div>
                                       <div className="elementor-element elementor-element-e78a91f elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                         <div className="elementor-widget-container">
-                                          <h2 className="elementor-heading-title elementor-size-default">
+                                          <p className="as-h2 elementor-heading-title elementor-size-default">
                                             Newport Beach, CA
-                                          </h2>
+                                          </p>
                                         </div>
                                       </div>
                                       <div className="elementor-element elementor-element-7923f7e elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                         <div className="elementor-widget-container">
-                                          <h2 className="elementor-heading-title elementor-size-default">
+                                          <p className="as-h2 elementor-heading-title elementor-size-default">
                                             SUD
-                                          </h2>
+                                          </p>
                                         </div>
                                       </div>
                                       <div className="elementor-element elementor-element-7c4fb1a elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                         <div className="elementor-widget-container">
-                                          <h2 className="elementor-heading-title elementor-size-default">
+                                          <p className="as-h2 elementor-heading-title elementor-size-default">
                                             Detox | Inpatient Residential
-                                          </h2>
+                                          </p>
                                         </div>
                                       </div>
                                     </div>
@@ -936,32 +936,32 @@ export default function LocationServedUsaLisdexamfetamineVyvanse(props: Record<s
                                     <div className="elementor-element elementor-element-ec5ace6 e-con-full e-flex e-con e-child">
                                       <div className="elementor-element elementor-element-f407a3e elementor-widget elementor-widget-theme-post-title elementor-page-title elementor-widget-heading" data-widget_type="theme-post-title.default">
                                         <div className="elementor-widget-container">
-                                          <h1 className="elementor-heading-title elementor-size-default">
+                                          <h3 className="as-h1 elementor-heading-title elementor-size-default">
                                             <a href="https://www.gratitudelodge.com/drug-rehab/california/los-angeles/?utm_source=districtbehavioralhealth.com&utm_medium=referral">
                                               Gratitude Lodge – Los Angeles, CA
                                             </a>
-                                          </h1>
+                                          </h3>
                                         </div>
                                       </div>
                                       <div className="elementor-element elementor-element-e78a91f elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                         <div className="elementor-widget-container">
-                                          <h2 className="elementor-heading-title elementor-size-default">
+                                          <p className="as-h2 elementor-heading-title elementor-size-default">
                                             Los Angeles, CA
-                                          </h2>
+                                          </p>
                                         </div>
                                       </div>
                                       <div className="elementor-element elementor-element-7923f7e elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                         <div className="elementor-widget-container">
-                                          <h2 className="elementor-heading-title elementor-size-default">
+                                          <p className="as-h2 elementor-heading-title elementor-size-default">
                                             SUD
-                                          </h2>
+                                          </p>
                                         </div>
                                       </div>
                                       <div className="elementor-element elementor-element-7c4fb1a elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                         <div className="elementor-widget-container">
-                                          <h2 className="elementor-heading-title elementor-size-default">
+                                          <p className="as-h2 elementor-heading-title elementor-size-default">
                                             Detox | Inpatient Residential
-                                          </h2>
+                                          </p>
                                         </div>
                                       </div>
                                     </div>
@@ -998,32 +998,32 @@ export default function LocationServedUsaLisdexamfetamineVyvanse(props: Record<s
                                     <div className="elementor-element elementor-element-ec5ace6 e-con-full e-flex e-con e-child">
                                       <div className="elementor-element elementor-element-f407a3e elementor-widget elementor-widget-theme-post-title elementor-page-title elementor-widget-heading" data-widget_type="theme-post-title.default">
                                         <div className="elementor-widget-container">
-                                          <h1 className="elementor-heading-title elementor-size-default">
+                                          <h3 className="as-h1 elementor-heading-title elementor-size-default">
                                             <a href="https://californiadetox.com/?utm_source=districtbehavioralhealth.com&utm_medium=referral">
                                               California Detox – {address_county}, CA
                                             </a>
-                                          </h1>
+                                          </h3>
                                         </div>
                                       </div>
                                       <div className="elementor-element elementor-element-e78a91f elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                         <div className="elementor-widget-container">
-                                          <h2 className="elementor-heading-title elementor-size-default">
+                                          <p className="as-h2 elementor-heading-title elementor-size-default">
                                             Laguna Beach, CA
-                                          </h2>
+                                          </p>
                                         </div>
                                       </div>
                                       <div className="elementor-element elementor-element-7923f7e elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                         <div className="elementor-widget-container">
-                                          <h2 className="elementor-heading-title elementor-size-default">
+                                          <p className="as-h2 elementor-heading-title elementor-size-default">
                                             SUD
-                                          </h2>
+                                          </p>
                                         </div>
                                       </div>
                                       <div className="elementor-element elementor-element-7c4fb1a elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                         <div className="elementor-widget-container">
-                                          <h2 className="elementor-heading-title elementor-size-default">
+                                          <p className="as-h2 elementor-heading-title elementor-size-default">
                                             Detox | Inpatient Residential
-                                          </h2>
+                                          </p>
                                         </div>
                                       </div>
                                     </div>
@@ -1060,32 +1060,32 @@ export default function LocationServedUsaLisdexamfetamineVyvanse(props: Record<s
                                     <div className="elementor-element elementor-element-ec5ace6 e-con-full e-flex e-con e-child">
                                       <div className="elementor-element elementor-element-f407a3e elementor-widget elementor-widget-theme-post-title elementor-page-title elementor-widget-heading" data-widget_type="theme-post-title.default">
                                         <div className="elementor-widget-container">
-                                          <h1 className="elementor-heading-title elementor-size-default">
+                                          <h3 className="as-h1 elementor-heading-title elementor-size-default">
                                             <a href="https://connectionsoc.com/?utm_source=districtbehavioralhealth.com&utm_medium=referral">
                                               Connections Mental Health – {address_county}, CA
                                             </a>
-                                          </h1>
+                                          </h3>
                                         </div>
                                       </div>
                                       <div className="elementor-element elementor-element-e78a91f elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                         <div className="elementor-widget-container">
-                                          <h2 className="elementor-heading-title elementor-size-default">
+                                          <p className="as-h2 elementor-heading-title elementor-size-default">
                                             Orange, CA | Tustin, CA | Villa Park, CA
-                                          </h2>
+                                          </p>
                                         </div>
                                       </div>
                                       <div className="elementor-element elementor-element-7923f7e elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                         <div className="elementor-widget-container">
-                                          <h2 className="elementor-heading-title elementor-size-default">
+                                          <p className="as-h2 elementor-heading-title elementor-size-default">
                                             Mental Health
-                                          </h2>
+                                          </p>
                                         </div>
                                       </div>
                                       <div className="elementor-element elementor-element-7c4fb1a elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                         <div className="elementor-widget-container">
-                                          <h2 className="elementor-heading-title elementor-size-default">
+                                          <p className="as-h2 elementor-heading-title elementor-size-default">
                                             Inpatient Residential
-                                          </h2>
+                                          </p>
                                         </div>
                                       </div>
                                     </div>
@@ -1122,32 +1122,32 @@ export default function LocationServedUsaLisdexamfetamineVyvanse(props: Record<s
                                     <div className="elementor-element elementor-element-ec5ace6 e-con-full e-flex e-con e-child">
                                       <div className="elementor-element elementor-element-f407a3e elementor-widget elementor-widget-theme-post-title elementor-page-title elementor-widget-heading" data-widget_type="theme-post-title.default">
                                         <div className="elementor-widget-container">
-                                          <h1 className="elementor-heading-title elementor-size-default">
+                                          <h3 className="as-h1 elementor-heading-title elementor-size-default">
                                             <a href="https://alliancerecovery.com/drug/los-angeles-ca/?utm_source=districtbehavioralhealth.com&utm_medium=referral">
                                               Alliance Recovery – Los Angeles, CA
                                             </a>
-                                          </h1>
+                                          </h3>
                                         </div>
                                       </div>
                                       <div className="elementor-element elementor-element-e78a91f elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                         <div className="elementor-widget-container">
-                                          <h2 className="elementor-heading-title elementor-size-default">
+                                          <p className="as-h2 elementor-heading-title elementor-size-default">
                                             Los Angeles, CA | Fountain Valley, CA
-                                          </h2>
+                                          </p>
                                         </div>
                                       </div>
                                       <div className="elementor-element elementor-element-7923f7e elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                         <div className="elementor-widget-container">
-                                          <h2 className="elementor-heading-title elementor-size-default">
+                                          <p className="as-h2 elementor-heading-title elementor-size-default">
                                             SUD | Mental Health 
-                                          </h2>
+                                          </p>
                                         </div>
                                       </div>
                                       <div className="elementor-element elementor-element-7c4fb1a elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                         <div className="elementor-widget-container">
-                                          <h2 className="elementor-heading-title elementor-size-default">
+                                          <p className="as-h2 elementor-heading-title elementor-size-default">
                                             PHP | IOP | OP
-                                          </h2>
+                                          </p>
                                         </div>
                                       </div>
                                     </div>

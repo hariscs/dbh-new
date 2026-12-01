@@ -41,9 +41,9 @@ export default function Layout({ children }: Props) {
                       </div>
                       <div className="dbh-mega-panel-body">
                         <div className="dbh-mega-content is-active dbh-mega-content--image" id="mega-group-104567" role="tabpanel" aria-hidden="false">
-                          <h3 className="dbh-mega-content__heading">
+                          <p className="as-h3 dbh-mega-content__heading">
                             Who We Are
-                          </h3>
+                          </p>
                           <div className="dbh-mega-cards dbh-mega-cards--image">
                             <Link className="dbh-mega-card dbh-mega-card--image" href="/meet-the-team/">
                               <div className="dbh-mega-card__img-wrap">
@@ -76,9 +76,9 @@ export default function Layout({ children }: Props) {
                           </div>
                         </div>
                         <div className="dbh-mega-content dbh-mega-content--image" id="mega-group-104571" role="tabpanel" aria-hidden="true">
-                          <h3 className="dbh-mega-content__heading">
+                          <p className="as-h3 dbh-mega-content__heading">
                             Learn More About Us
-                          </h3>
+                          </p>
                           <div className="dbh-mega-cards dbh-mega-cards--image">
                             <Link className="dbh-mega-card" href="/location-served/usa/sober-living/">
                               <div className="dbh-mega-card__body">
@@ -145,9 +145,9 @@ export default function Layout({ children }: Props) {
                       </div>
                       <div className="dbh-mega-panel-body">
                         <div className="dbh-mega-content is-active dbh-mega-content--image" id="mega-group-104591" role="tabpanel" aria-hidden="false">
-                          <h3 className="dbh-mega-content__heading">
+                          <p className="as-h3 dbh-mega-content__heading">
                             What You Need to Know About
-                          </h3>
+                          </p>
                           <div className="dbh-mega-cards dbh-mega-cards--image">
                             <Link className="dbh-mega-card dbh-mega-card--image" href="/rehab-admission/">
                               <div className="dbh-mega-card__img-wrap">
@@ -257,9 +257,9 @@ export default function Layout({ children }: Props) {
                           </div>
                         </div>
                         <div className="dbh-mega-content dbh-mega-content--image" id="mega-group-104878" role="tabpanel" aria-hidden="true">
-                          <h3 className="dbh-mega-content__heading">
+                          <p className="as-h3 dbh-mega-content__heading">
                             Each Phase Targets Immediate Needs
-                          </h3>
+                          </p>
                           <div className="dbh-mega-cards dbh-mega-cards--image">
                             <Link className="dbh-mega-card" href="/location-served/usa/medical-detox/">
                               <div className="dbh-mega-card__body">
@@ -499,9 +499,9 @@ export default function Layout({ children }: Props) {
                       </div>
                       <div className="dbh-mega-panel-body">
                         <div className="dbh-mega-content is-active dbh-mega-content--image" id="mega-group-104838" role="tabpanel" aria-hidden="false">
-                          <h3 className="dbh-mega-content__heading">
+                          <p className="as-h3 dbh-mega-content__heading">
                             What You Need to Know About
-                          </h3>
+                          </p>
                           <div className="dbh-mega-cards dbh-mega-cards--image">
                             <Link className="dbh-mega-card dbh-mega-card--image" href="/location-served/usa/mental-health/">
                               <div className="dbh-mega-card__img-wrap">
@@ -806,9 +806,9 @@ export default function Layout({ children }: Props) {
                       </div>
                       <div className="dbh-mega-panel-body">
                         <div className="dbh-mega-content is-active dbh-mega-content--plain" id="mega-group-108076" role="tabpanel" aria-hidden="false">
-                          <h3 className="dbh-mega-content__heading">
+                          <p className="as-h3 dbh-mega-content__heading">
                             Self-Assessments
-                          </h3>
+                          </p>
                           <div className="dbh-mega-cards dbh-mega-cards--plain">
                             <Link className="dbh-mega-card" href="/quiz/bipolar-disorder/">
                               <div className="dbh-mega-card__body">
@@ -869,9 +869,9 @@ export default function Layout({ children }: Props) {
                           </div>
                         </div>
                         <div className="dbh-mega-content dbh-mega-content--plain" id="mega-group-108083" role="tabpanel" aria-hidden="true">
-                          <h3 className="dbh-mega-content__heading">
+                          <p className="as-h3 dbh-mega-content__heading">
                             Drug Index
-                          </h3>
+                          </p>
                           <div className="dbh-mega-cards dbh-mega-cards--plain">
                             <Link className="dbh-mega-card" href="/location-served/usa/adderall-addiction-treatment/">
                               <div className="dbh-mega-card__body">
@@ -1149,9 +1149,9 @@ export default function Layout({ children }: Props) {
         <div className="elementor-element elementor-element-6b48b01 e-con-full e-flex e-con e-child">
           <div className="elementor-element elementor-element-2400855 elementor-hidden-desktop elementor-hidden-tablet elementor-hidden-mobile elementor-widget elementor-widget-heading" data-widget_type="heading.default">
             <div className="elementor-widget-container">
-              <h2 className="elementor-heading-title elementor-size-default">
+              <p className="as-h2 elementor-heading-title elementor-size-default">
                 Quick Links
-              </h2>
+              </p>
             </div>
           </div>
           <div className="elementor-element elementor-element-c2fef40 elementor-hidden-desktop elementor-hidden-tablet elementor-hidden-mobile elementor-icon-list--layout-traditional elementor-list-item-link-full_width elementor-widget elementor-widget-icon-list" data-widget_type="icon-list.default">
@@ -1199,9 +1199,9 @@ export default function Layout({ children }: Props) {
         <div className="elementor-element elementor-element-9a278a5 e-con-full e-flex e-con e-child">
           <div className="elementor-element elementor-element-a8d796e elementor-widget elementor-widget-heading" data-widget_type="heading.default">
             <div className="elementor-widget-container">
-              <h2 className="elementor-heading-title elementor-size-default">
+              <p className="as-h2 elementor-heading-title elementor-size-default">
                 Proudly Accredited
-              </h2>
+              </p>
             </div>
           </div>
           <div className="elementor-element elementor-element-144c6fd elementor-hidden-desktop elementor-hidden-tablet elementor-hidden-mobile elementor-widget elementor-widget-image" data-widget_type="image.default">

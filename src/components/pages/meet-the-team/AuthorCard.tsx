@@ -12,7 +12,7 @@ function headlineSettings(name: string, exec: boolean): string {
 }
 
 function headlineClass(animated: boolean): string {
-  return animated ? 'elementor-headline e-animated' : 'elementor-headline'
+  return animated ? 'as-h3 elementor-headline e-animated' : 'as-h3 elementor-headline'
 }
 
 // Circle marker drawn around the highlighted last name on animated cards.
@@ -67,19 +67,19 @@ function ExecutiveCard({ author }: { author: Author }) {
                                 <div className="elementor-element elementor-element-345c4b20 team-name-sty animated-head elementor-headline--style-highlight elementor-widget elementor-widget-animated-headline" data-settings={headlineSettings(author.highlighted, true)} data-widget_type="animated-headline.default">
                                   <div className="elementor-widget-container">
                                     <Link href={author.bio}>
-                                      <h3 className={headlineClass(author.animated)}>
+                                      <p className={headlineClass(author.animated)}>
                                         <span className="elementor-headline-plain-text elementor-headline-text-wrapper">{author.first}</span>
                                         <span className="elementor-headline-dynamic-wrapper elementor-headline-text-wrapper">
                                           <span className="elementor-headline-dynamic-text elementor-headline-text-active">{author.last}</span>
                                           {author.animated && <NameMarker />}
                                         </span>
-                                      </h3>
+                                      </p>
                                     </Link>
                                   </div>
                                 </div>
                                 <div className="elementor-element elementor-element-1c9a97b9 designation-certification-heading elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                   <div className="elementor-widget-container">
-                                    <h4 className="elementor-heading-title elementor-size-default"><RoleLines lines={author.role} /></h4>
+                                    <p className="as-h4 elementor-heading-title elementor-size-default"><RoleLines lines={author.role} /></p>
                                   </div>
                                 </div>
                               </div>
@@ -111,9 +111,9 @@ function ExecutiveCard({ author }: { author: Author }) {
                             <div className="elementor-element elementor-element-5d14b59c e-con-full content-wrapper e-flex e-con e-child">
                               <div className="elementor-element elementor-element-36f59b96 designation-certification-heading elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                 <div className="elementor-widget-container">
-                                  <h4 className="elementor-heading-title elementor-size-default">
+                                  <p className="as-h4 elementor-heading-title elementor-size-default">
                                     Business Units
-                                  </h4>
+                                  </p>
                                 </div>
                               </div>
                               <div className="elementor-element elementor-element-3091f5f2 elementor-widget elementor-widget-shortcode" data-widget_type="shortcode.default">
@@ -148,19 +148,19 @@ function StandardCard({ author }: { author: Author }) {
                               <div className="elementor-element elementor-element-ef06e66 team-name-sty elementor-headline--style-highlight elementor-widget elementor-widget-animated-headline" data-settings={headlineSettings(author.highlighted, false)} data-widget_type="animated-headline.default">
                                 <div className="elementor-widget-container">
                                   <Link href={author.bio}>
-                                    <h3 className={headlineClass(author.animated)}>
+                                    <p className={headlineClass(author.animated)}>
                                       <span className="elementor-headline-plain-text elementor-headline-text-wrapper">{author.first}</span>
                                       <span className="elementor-headline-dynamic-wrapper elementor-headline-text-wrapper">
                                         <span className="elementor-headline-dynamic-text elementor-headline-text-active">{author.last}</span>
                                           {author.animated && <NameMarker />}
                                         </span>
-                                    </h3>
+                                    </p>
                                   </Link>
                                 </div>
                               </div>
                               <div className="elementor-element elementor-element-3c273ef7 designation-certification-heading elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                 <div className="elementor-widget-container">
-                                  <h3 className="elementor-heading-title elementor-size-default"><RoleLines lines={author.role} /></h3>
+                                  <p className="as-h3 elementor-heading-title elementor-size-default"><RoleLines lines={author.role} /></p>
                                 </div>
                               </div>
                             </div>
@@ -174,9 +174,9 @@ function StandardCard({ author }: { author: Author }) {
                               </div>
                               <div className="elementor-element elementor-element-58a26ab5 designation-certification-heading elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                                 <div className="elementor-widget-container">
-                                  <h4 className="elementor-heading-title elementor-size-default">
+                                  <p className="as-h4 elementor-heading-title elementor-size-default">
                                     Business Units
-                                  </h4>
+                                  </p>
                                 </div>
                               </div>
                               <div className="elementor-element elementor-element-721ad674 elementor-widget elementor-widget-shortcode" data-widget_type="shortcode.default">

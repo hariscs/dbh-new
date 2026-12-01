@@ -25,9 +25,9 @@ export default function Page() {
               <div className="e-con-inner">
                 <div className="elementor-element elementor-element-fc1a1e3 elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                   <div className="elementor-widget-container">
-                    <h2 className="elementor-heading-title elementor-size-default">
+                    <h1 className="as-h2 elementor-heading-title elementor-size-default">
                       Our Team
-                    </h2>
+                    </h1>
                   </div>
                 </div>
                 <div className="elementor-element elementor-element-4fa530f elementor-widget__width-initial elementor-widget elementor-widget-text-editor" data-widget_type="text-editor.default">

@@ -24,9 +24,9 @@ export default function Footer() {
             <div className="elementor-element elementor-element-6b48b01 e-con-full e-flex e-con e-child">
               <div className="elementor-element elementor-element-2400855 elementor-hidden-desktop elementor-hidden-tablet elementor-hidden-mobile elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                 <div className="elementor-widget-container">
-                  <h2 className="elementor-heading-title elementor-size-default">
+                  <p className="as-h2 elementor-heading-title elementor-size-default">
                     Quick Links
-                  </h2>
+                  </p>
                 </div>
               </div>
               <div className="elementor-element elementor-element-c2fef40 elementor-hidden-desktop elementor-hidden-tablet elementor-hidden-mobile elementor-icon-list--layout-traditional elementor-list-item-link-full_width elementor-widget elementor-widget-icon-list" data-widget_type="icon-list.default">
@@ -74,9 +74,9 @@ export default function Footer() {
             <div className="elementor-element elementor-element-9a278a5 e-con-full e-flex e-con e-child">
               <div className="elementor-element elementor-element-a8d796e elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                 <div className="elementor-widget-container">
-                  <h2 className="elementor-heading-title elementor-size-default">
+                  <p className="as-h2 elementor-heading-title elementor-size-default">
                     Proudly Accredited
-                  </h2>
+                  </p>
                 </div>
               </div>
               <div className="elementor-element elementor-element-144c6fd elementor-hidden-desktop elementor-hidden-tablet elementor-hidden-mobile elementor-widget elementor-widget-image" data-widget_type="image.default">
