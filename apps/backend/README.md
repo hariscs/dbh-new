@@ -73,8 +73,11 @@ Admin features:
 
 | Feature | Where | Notes |
 | --- | --- | --- |
-| Roles and permissions | `roles` collection, `src/access.ts` | Sections × view/create/edit/delete, can publish, own pages only, allowed post types. Permissions add up across a user's roles. The public `wp-json` API uses the Local API, so roles never affect it |
-| Menus | `menus`, `src/admin/MenuEditor.tsx` | `primary` is the mega menu (3 levels, card fields); any other location (`footer`) is a flat link list |
+| Roles and permissions | `roles` collection, `src/access.ts` | Sections × view/create/edit/delete, can publish, own pages only, allowed post types. Permissions add up across a user's roles. The sidebar, post-type links and dashboard only show what the role can use. The public `wp-json` API uses the Local API, so roles never affect it |
+| Menus | `menus`, `src/admin/MenuEditor.tsx` | `primary` is the mega menu (3 levels, card fields); any other location (`footer`) is a flat link list. Drag, →/←, or "Move under" any other item; Delete has Undo until the next change; an item's form only renders while it is open |
+| Rich text | `src/admin/RichTextInput.tsx` | Visual / HTML tabs for wysiwyg fields. Visual edits the HTML in place (unknown markup is kept) and only changes it when someone edits there |
+| Categories & tags | `terms`, `src/admin/TaxonomyTabs.tsx` | A tab per taxonomy with counts and the post types it is attached to |
+| Dialogs | `src/admin/Dialog.tsx` | In-admin confirm / alert / prompt; no browser popups |
 | Custom field groups | `field-groups`, `src/admin/FieldBuilder.tsx` | Types, choices, required, min/max length, pattern. Checked on admin saves only (`validateFields` in `Pages.ts`); imports skip it |
 | Redirects | `redirects` | `from` must start with `/` |
 | Activity log | `activity-log`, `src/content/activity.ts` | Written by hooks on every collection, read only |
@@ -84,6 +87,10 @@ Admin features:
 Environment for these: `PREVIEW_SECRET` (same value in the frontend), `SERVER_URL` (public admin URL, used in
 password-reset links), and for email `SMTP_HOST`, `SMTP_PORT` (default 587), `SMTP_USER`, `SMTP_PASS`,
 `EMAIL_FROM`. Without `SMTP_HOST`, emails are printed to the server log.
+
+Post-type lists are the `pages` collection filtered by `postType`: the heading, breadcrumb and sidebar show the
+post type, and deleting a document returns to its post type's list (`src/admin/ReturnAfterDelete.tsx`, a
+10-minute cookie set by the edit view).
 
 ## Docker image
 
