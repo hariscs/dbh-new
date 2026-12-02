@@ -15,6 +15,8 @@ import type { JSONFieldClientComponent } from 'payload'
 import { type ChangeEvent, useEffect, useState } from 'react'
 
 import type { FieldDefinition } from './labels'
+import { useDialog } from './Dialog'
+import { RichTextInput } from './RichTextInput'
 
 type GroupField = FieldDefinition
 type PageDoc = { title: string; path: string; isFrontPage: boolean }
@@ -29,7 +31,6 @@ const EMPTY_IMAGE = 'false'
 const TEXT_TYPES = ['text', 'url', 'email', 'number', 'select', 'color_picker', 'date_picker']
 const TRUE_VALUE = '1'
 const MULTI_SEPARATOR = ','
-const HTML_TYPES = ['textarea', 'wysiwyg']
 const AUTHOR_FIELDS = ['authored_by', 'edited_by', 'medically_reviewed_by']
 const MEDIA_PATH = '/wp-content/uploads/cms/'
 
@@ -48,6 +49,7 @@ export const PageFieldsForm: JSONFieldClientComponent = (props) => {
   const { value, setValue, errorMessage, showError } = useField<Fields>({ path })
   const { id } = useDocumentInfo()
   const [pages, setPages] = useState<PageDoc[]>([])
+  const { dialog, alert } = useDialog()
   const postType = useFormFields(([fields]) => fields.postType?.value as string | undefined)
   const fieldTaxonomies = useFormFields(([fields]) => fields.fieldTaxonomies?.value as string[] | undefined)
   const [groups, setGroups] = useState<Group[]>([])
@@ -131,7 +133,7 @@ export const PageFieldsForm: JSONFieldClientComponent = (props) => {
     form.append('_payload', JSON.stringify({ alt: fields[`${name}___alt`] || file.name }))
     const response = await fetch('/api/media', { method: 'POST', body: form, credentials: 'include' })
     setUploading('')
-    if (!response.ok) return window.alert('Upload failed. Use a JPG, PNG, WebP, GIF or AVIF image')
+    if (!response.ok) return alert('Upload failed. Use a JPG, PNG, WebP, GIF or AVIF image')
     const { doc } = (await response.json()) as { doc: MediaDoc }
     setMedia([doc, ...media])
     change(name, mediaUrl(doc.filename))
@@ -264,10 +266,22 @@ export const PageFieldsForm: JSONFieldClientComponent = (props) => {
         </div>
       )
     }
-    if (HTML_TYPES.includes(field.type ?? '')) {
+    if (field.type === 'wysiwyg') {
+      return (
+        <RichTextInput
+          description={description}
+          key={fieldPath}
+          label={label}
+          onChange={(html) => change(field.name, html)}
+          readOnly={readOnly}
+          value={current ?? ''}
+        />
+      )
+    }
+    if (field.type === 'textarea') {
       return (
         <TextareaInput
-          description={[field.type === 'wysiwyg' ? 'HTML' : '', description].filter(Boolean).join(' · ') || undefined}
+          description={description}
           key={fieldPath}
           label={label}
           onChange={(event) => change(field.name, event.target.value)}
@@ -305,6 +319,7 @@ export const PageFieldsForm: JSONFieldClientComponent = (props) => {
 
   return (
     <div className="field-type">
+      {dialog}
       <h4>Page fields</h4>
       {showError && errorMessage && <p style={{ color: 'var(--theme-error-500)' }}>{errorMessage}</p>}
       <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 12 }}>
