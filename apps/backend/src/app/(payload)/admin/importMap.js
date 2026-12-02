@@ -7,9 +7,11 @@ import { SeoForm as SeoForm_6de86124066410e07b05001a80e0d9a6 } from '../../../ad
 import { ChildPages as ChildPages_c9d68f60ea34e7ff0a84b7b7bebb6804 } from '../../../admin/ChildPages'
 import { PostDateInput as PostDateInput_c4ada35e03c69bed6504fdc80e0aab47 } from '../../../admin/PostDateInput'
 import { TermsPicker as TermsPicker_0b37058f0637752fe0c849983a30e221 } from '../../../admin/TermsPicker'
+import { ReturnAfterDelete as ReturnAfterDelete_11b0becdd166aec17324054a52f70c7b } from '../../../admin/ReturnAfterDelete'
 import { StatusTabs as StatusTabs_9607748802c8141aca5f64302654074a } from '../../../admin/StatusTabs'
 import { PublishButtons as PublishButtons_c1ca5b37e7717da7880698a5a52e4d85 } from '../../../admin/PublishButtons'
 import { TermPages as TermPages_cfefd35e466a90f6adb259a3f7513de9 } from '../../../admin/TermPages'
+import { TaxonomyTabs as TaxonomyTabs_0d29bdacf320d4efda76208be5ff5f62 } from '../../../admin/TaxonomyTabs'
 import { MenuEditor as MenuEditor_421a3d0f76f75fdf14c57a7395709d20 } from '../../../admin/MenuEditor'
 import { FieldGroupRules as FieldGroupRules_8de9e089914824ae1b4338bfda65f084 } from '../../../admin/FieldGroupRules'
 import { LocationRulesForm as LocationRulesForm_462c62cfccdc0dd6c294b5541a69e2a5 } from '../../../admin/LocationRulesForm'
@@ -33,9 +35,11 @@ export const importMap = {
   "/admin/ChildPages#ChildPages": ChildPages_c9d68f60ea34e7ff0a84b7b7bebb6804,
   "/admin/PostDateInput#PostDateInput": PostDateInput_c4ada35e03c69bed6504fdc80e0aab47,
   "/admin/TermsPicker#TermsPicker": TermsPicker_0b37058f0637752fe0c849983a30e221,
+  "/admin/ReturnAfterDelete#ReturnAfterDelete": ReturnAfterDelete_11b0becdd166aec17324054a52f70c7b,
   "/admin/StatusTabs#StatusTabs": StatusTabs_9607748802c8141aca5f64302654074a,
   "/admin/PublishButtons#PublishButtons": PublishButtons_c1ca5b37e7717da7880698a5a52e4d85,
   "/admin/TermPages#TermPages": TermPages_cfefd35e466a90f6adb259a3f7513de9,
+  "/admin/TaxonomyTabs#TaxonomyTabs": TaxonomyTabs_0d29bdacf320d4efda76208be5ff5f62,
   "/admin/MenuEditor#MenuEditor": MenuEditor_421a3d0f76f75fdf14c57a7395709d20,
   "/admin/FieldGroupRules#FieldGroupRules": FieldGroupRules_8de9e089914824ae1b4338bfda65f084,
   "/admin/LocationRulesForm#LocationRulesForm": LocationRulesForm_462c62cfccdc0dd6c294b5541a69e2a5,

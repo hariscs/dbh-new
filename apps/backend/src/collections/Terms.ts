@@ -15,6 +15,7 @@ export const Terms: CollectionConfig = {
     useAsTitle: 'name',
     defaultColumns: ['name', 'taxonomy', 'slug', 'parent'],
     listSearchableFields: ['name', 'slug'],
+    components: { beforeListTable: ['/admin/TaxonomyTabs#TaxonomyTabs'] },
   },
   access: { ...allow('terms'), read: loggedIn },
   hooks: {
@@ -28,7 +29,12 @@ export const Terms: CollectionConfig = {
       type: 'text',
       required: true,
       index: true,
-      admin: { components: { Field: { path: '/admin/TextSelect#TextSelect', clientProps: { options: TAXONOMIES } } } },
+      admin: {
+        components: {
+          Field: { path: '/admin/TextSelect#TextSelect', clientProps: { options: TAXONOMIES } },
+          Cell: { path: '/admin/LabelCell#LabelCell', clientProps: { options: TAXONOMIES } },
+        },
+      },
     },
     { name: 'slug', type: 'text', required: true, index: true },
     { name: 'name', type: 'text', required: true },
