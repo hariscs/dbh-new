@@ -169,10 +169,10 @@ export default function PpcMetaChatStandard(props: Record<string, string>) {
                     </div>
                     <div className="elementor-element elementor-element-e874889 elementor-widget elementor-widget-heading" data-widget_type="heading.default">
                       <div className="elementor-widget-container">
-                        <h5 className="elementor-heading-title elementor-size-default">
+                        <p className="as-h5 elementor-heading-title elementor-size-default">
                            4.9 Star Rating and 750+ Reviews
 
-                        </h5>
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -197,12 +197,12 @@ export default function PpcMetaChatStandard(props: Record<string, string>) {
                           </span>
                         </div>
                         <div className="elementor-icon-box-content">
-                          <h5 className="elementor-icon-box-title">
+                          <p className="as-h5 elementor-icon-box-title">
                             <span>
                               
 							Luxury Treatment						
                             </span>
-                          </h5>
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -220,12 +220,12 @@ export default function PpcMetaChatStandard(props: Record<string, string>) {
                           </span>
                         </div>
                         <div className="elementor-icon-box-content">
-                          <h5 className="elementor-icon-box-title">
+                          <p className="as-h5 elementor-icon-box-title">
                             <span>
                               
 							Same Day Admissions						
                             </span>
-                          </h5>
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -243,12 +243,12 @@ export default function PpcMetaChatStandard(props: Record<string, string>) {
                           </span>
                         </div>
                         <div className="elementor-icon-box-content">
-                          <h5 className="elementor-icon-box-title">
+                          <p className="as-h5 elementor-icon-box-title">
                             <span>
                               
 							Private Facilities						
                             </span>
-                          </h5>
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -266,12 +266,12 @@ export default function PpcMetaChatStandard(props: Record<string, string>) {
                           </span>
                         </div>
                         <div className="elementor-icon-box-content">
-                          <h5 className="elementor-icon-box-title">
+                          <p className="as-h5 elementor-icon-box-title">
                             <span>
                               
 							Expert Clinical Staff						
                             </span>
-                          </h5>
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -289,9 +289,9 @@ export default function PpcMetaChatStandard(props: Record<string, string>) {
           <div className="elementor-widget-wrap elementor-element-populated">
             <div className="elementor-element elementor-element-6ddb3c29 elementor-widget elementor-widget-heading" data-widget_type="heading.default">
               <div className="elementor-widget-container">
-                <h3 className="elementor-heading-title elementor-size-default">
+                <p className="as-h3 elementor-heading-title elementor-size-default">
                   Comprehensive, compassionate care
-                </h3>
+                </p>
               </div>
             </div>
             <div className="elementor-element elementor-element-e93f5c6 elementor-widget__width-initial elementor-widget elementor-widget-text-editor" data-widget_type="text-editor.default">
@@ -1327,10 +1327,10 @@ Treatment Facilities
             </div>
             <div className="elementor-element elementor-element-551491c4 elementor-widget elementor-widget-heading" data-widget_type="heading.default">
               <div className="elementor-widget-container">
-                <h5 className="elementor-heading-title elementor-size-default">
+                <p className="as-h5 elementor-heading-title elementor-size-default">
                    4.9 Star Rating and 750+ Reviews
 
-                </h5>
+                </p>
               </div>
             </div>
           </div>
@@ -1343,9 +1343,9 @@ Treatment Facilities
           <div className="elementor-widget-wrap elementor-element-populated">
             <div className="elementor-element elementor-element-5035358e elementor-widget elementor-widget-heading" data-widget_type="heading.default">
               <div className="elementor-widget-container">
-                <h6 className="elementor-heading-title elementor-size-default">
+                <p className="as-h6 elementor-heading-title elementor-size-default">
                   PROVIDING YOU WITH WORLD-CLASS CARE
-                </h6>
+                </p>
               </div>
             </div>
             <div className="elementor-element elementor-element-60c04b00 elementor-widget elementor-widget-heading" data-widget_type="heading.default">
@@ -1596,9 +1596,9 @@ Treatment Facilities
           <div className="elementor-widget-wrap elementor-element-populated">
             <div className="elementor-element elementor-element-21e5d418 elementor-widget elementor-widget-heading" data-widget_type="heading.default">
               <div className="elementor-widget-container">
-                <h5 className="elementor-heading-title elementor-size-default">
+                <p className="as-h5 elementor-heading-title elementor-size-default">
                   GET FREE HELP DAY OR HIGHT
-                </h5>
+                </p>
               </div>
             </div>
             <div className="elementor-element elementor-element-2b875f63 elementor-widget__width-initial elementor-widget elementor-widget-heading" data-widget_type="heading.default">

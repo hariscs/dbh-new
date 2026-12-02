@@ -30,9 +30,9 @@ export default function NotFound() {
             <div className="elementor-element elementor-element-c3093af e-con-full e-flex e-con e-child">
               <div className="elementor-element elementor-element-115310e elementor-widget elementor-widget-heading">
                 <div className="elementor-widget-container">
-                  <h2 className="elementor-heading-title elementor-size-default">
+                  <h1 className="as-h2 elementor-heading-title elementor-size-default">
                     OOOPS... SOMETHING GOES WRONG PAGE NOT FOUND
-                  </h2>
+                  </h1>
                 </div>
               </div>
               <div className="elementor-element elementor-element-e98b4a8 elementor-align-center elementor-mobile-align-justify elementor-widget elementor-widget-button">

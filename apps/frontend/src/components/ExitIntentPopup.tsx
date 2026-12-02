@@ -98,9 +98,9 @@ export default function ExitIntentPopup() {
             </svg>
           </button>
           <Image src="/images/exit-intent-popup-logo.webp" alt="District Behavioral Health" width={840} height={259} sizes="100px" className="dbh-exit-popup__logo" />
-          <h2 id="dbh-exit-popup-title" className="dbh-exit-popup__title">
+          <p id="dbh-exit-popup-title" className="as-h2 dbh-exit-popup__title">
             Real Recovery from Substance Abuse &amp; Mental Health Starts Here
-          </h2>
+          </p>
           <p className="dbh-exit-popup__text">
             Connect with our experienced clinicians to get a personalized substance abuse and mental health
             treatment plan designed for you.
