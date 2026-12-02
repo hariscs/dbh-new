@@ -1,3 +1,5 @@
+export const LAST_OPENED_COOKIE = 'cms-last-opened-page'
+
 export const POST_TYPES = [
   { value: 'page', label: 'Page', plural: 'Pages' },
   { value: 'authors', label: 'Author', plural: 'Authors' },
@@ -68,7 +70,7 @@ export type FieldDefinition = {
 export const FIELD_TYPES = [
   { value: 'text', label: 'Text' },
   { value: 'textarea', label: 'Text area' },
-  { value: 'wysiwyg', label: 'Rich text (HTML)' },
+  { value: 'wysiwyg', label: 'Rich text (WYSIWYG editor)' },
   { value: 'email', label: 'Email' },
   { value: 'url', label: 'URL' },
   { value: 'number', label: 'Number' },

@@ -82,7 +82,7 @@ export const Pages: CollectionConfig = {
     defaultColumns: ['title', 'path', 'status', 'postType', 'template', 'postDate'],
     listSearchableFields: ['title', 'path', 'slug'],
     components: {
-      beforeListTable: ['/admin/StatusTabs#StatusTabs'],
+      beforeListTable: ['/admin/ReturnAfterDelete#ReturnAfterDelete', '/admin/StatusTabs#StatusTabs'],
       edit: { SaveButton: '/admin/PublishButtons#PublishButtons' },
     },
     preview: (doc) => {

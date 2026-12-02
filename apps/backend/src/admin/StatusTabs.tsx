@@ -3,7 +3,7 @@
 import { useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
-import { POST_TYPES } from './labels'
+import { LAST_OPENED_COOKIE, POST_TYPES } from './labels'
 
 const TABS = [
   { label: 'All', status: '' },
@@ -30,11 +30,19 @@ export const StatusTabs = () => {
     }
   }, [postType])
 
+  useEffect(() => {
+    document.cookie = `${LAST_OPENED_COOKIE}=; path=/admin; max-age=0`
+  }, [])
+
   const type = POST_TYPES.find((option) => option.value === postType)
 
   return (
     <div style={{ margin: '16px 0', display: 'flex', gap: 16, alignItems: 'baseline' }}>
       <style>{'.list-create-new-doc__create-new-button { display: none; }'}</style>
+      {type && (
+        <style>{`.list-header__title, .step-nav__last { visibility: hidden; position: relative; overflow: visible; }
+.list-header__title::after, .step-nav__last::after { content: ${JSON.stringify(type.plural)}; visibility: visible; position: absolute; left: 0; top: 0; white-space: nowrap; }`}</style>
+      )}
       <a
         className="btn btn--style-primary btn--size-small"
         href={`/admin/collections/pages/create${postType ? `?postType=${postType}` : ''}`}
