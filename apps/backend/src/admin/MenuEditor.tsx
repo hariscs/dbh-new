@@ -193,12 +193,14 @@ export const MenuEditor: JSONFieldClientComponent = (props) => {
     ]
   }
 
-  const toggle = (id: number) =>
+  const toggle = (id: number) => {
+    if (!expanded.has(id)) show(id)
     setExpanded((previous) => {
       const next = new Set(previous)
       if (!next.delete(id)) next.add(id)
       return next
     })
+  }
 
   const linkType = (url: string) => (url === HEADING_URL ? 'heading' : pageByHref.has(url) ? 'page' : 'custom')
 

@@ -107,8 +107,14 @@ export const MenuTreeList = <T extends TreeNode<T>>(props: Props<T>) => {
       .map((collision) => {
         const rect = args.droppableRects.get(collision.id)
         const ratio = rect && args.pointerCoordinates ? (args.pointerCoordinates.y - rect.top) / rect.height : 0
-        const edge = maxDepth === 0 ? 0.5 : EDGE
+        const fits = (drop: Drop) => !dropProblem(tree, Number(args.active.id), drop, maxDepth)
+        const targetId = Number(collision.id)
+        const edge = fits({ targetId, position: 'inside' }) ? EDGE : 0.5
         const position = ratio < edge ? 'before' : ratio >= 1 - edge ? 'after' : 'inside'
+        const firstChild = shown.has(targetId) ? allItems(tree).find((item) => item.id === targetId)?.children[0] : undefined
+        if (position === 'after' && firstChild && fits({ targetId: firstChild.id, position: 'before' })) {
+          return { ...collision, id: firstChild.id, data: { ...collision.data, position: 'before' } }
+        }
         return { ...collision, data: { ...collision.data, position } }
       })
 
@@ -174,7 +180,6 @@ export const MenuTreeList = <T extends TreeNode<T>>(props: Props<T>) => {
       </div>
     ))
 
-  // Kept out of drag re-renders: only the drop indicator changes while dragging.
   const list = useMemo(
     () => renderList(tree),
     [tree, open, shown, readOnly, levelName, renderActions, renderFields],
