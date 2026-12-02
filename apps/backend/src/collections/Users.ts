@@ -1,6 +1,6 @@
 import type { Access, CollectionBeforeChangeHook, CollectionConfig } from 'payload'
 
-import { can } from '../access'
+import { can, hiddenUnless } from '../access'
 import { logChange, logDelete } from '../content/activity'
 
 const selfOr =
@@ -25,6 +25,7 @@ export const Users: CollectionConfig = {
   slug: 'users',
   admin: {
     group: 'Users',
+    hidden: hiddenUnless('users'),
     useAsTitle: 'email',
     defaultColumns: ['name', 'email', 'roles'],
   },

@@ -66,6 +66,12 @@ export const pageAccess = {
   delete: scopedPages('delete'),
 }
 
+export const visiblePostTypes = <T extends { value: string }>(user: RoleHolder, types: T[]) => {
+  const roles = rolesOf(user).filter((role) => grants(role, 'pages', 'read'))
+  if (roles.some((role) => role.fullAccess || !role.postTypes?.length)) return types
+  return types.filter((type) => roles.some((role) => role.postTypes?.some((postType) => postType === type.value)))
+}
+
 export const canPublish = (user: RoleHolder) =>
   rolesOf(user).some((role) => role.fullAccess || role.canPublish)
 
