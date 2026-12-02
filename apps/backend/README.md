@@ -10,8 +10,12 @@ Run from the repo root:
 cp apps/backend/.env.example apps/backend/.env   # set PAYLOAD_SECRET
 pnpm db:up                             # Postgres 16 in Docker on 127.0.0.1:5435
 pnpm install
+pnpm --dir apps/backend migrate        # creates the tables; rerun after pulling new migrations
 pnpm dev:backend                       # http://localhost:3003/admin
 ```
+
+A new database is empty: the admin asks you to create the first user, and there is no content until you import
+WordPress (below) or restore a CMS database copy from a teammate.
 
 `pnpm db:down` stops it. `docker compose down -v` also wipes the data.
 
@@ -67,7 +71,7 @@ slug change); menu saves refresh the whole site. Set `FRONTEND_URL` and `REVALID
 the frontend). A failed refresh is logged and never blocks the save; other pages pick the change up on the
 frontend's normal revalidation timer.
 
-Known limits: changing a parent's slug doesn't move its children.
+Changing a page's slug or parent moves its child pages too (`src/content/cascade.ts`).
 
 Admin features:
 
