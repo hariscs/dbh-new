@@ -78,7 +78,7 @@ Admin features:
 | Feature | Where | Notes |
 | --- | --- | --- |
 | Roles and permissions | `roles` collection, `src/access.ts` | Sections × view/create/edit/delete, can publish, own pages only, allowed post types. Permissions add up across a user's roles. The sidebar, post-type links and dashboard only show what the role can use. The public `wp-json` API uses the Local API, so roles never affect it |
-| Menus | `menus`, `src/admin/MenuEditor.tsx` | `primary` is the mega menu (3 levels, card fields); any other location (`footer`) is a flat link list. Drag, →/←, or "Move under" any other item; Delete has Undo until the next change; an item's form only renders while it is open |
+| Menus | `menus`, `src/admin/MenuEditor.tsx` | `primary` is the mega menu (3 levels, card fields); any other location (`footer`) is a flat link list. Sub-items start collapsed. Drag an item with its sub-items anywhere: between two items, or onto one to put it inside (`MenuTreeList.tsx`, move rules in `menuTree.ts`). →/← and "Move under" do the same without a mouse. Moves and deletes have Undo until the next change |
 | Rich text | `src/admin/RichTextInput.tsx` | Visual / HTML tabs for wysiwyg fields. Visual edits the HTML in place (unknown markup is kept) and only changes it when someone edits there |
 | Categories & tags | `terms`, `src/admin/TaxonomyTabs.tsx` | A tab per taxonomy with counts and the post types it is attached to |
 | Dialogs | `src/admin/Dialog.tsx` | In-admin confirm / alert / prompt; no browser popups |

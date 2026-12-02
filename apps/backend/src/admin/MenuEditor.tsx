@@ -2,9 +2,6 @@
 
 import {
   Button,
-  Collapsible,
-  DraggableSortable,
-  DraggableSortableItem,
   JSONField,
   SelectInput,
   TextareaInput,
@@ -13,9 +10,11 @@ import {
   useFormFields,
 } from '@payloadcms/ui'
 import type { JSONFieldClientComponent } from 'payload'
-import { type ChangeEvent, type MouseEvent, type ReactNode, useEffect, useState } from 'react'
+import { type ChangeEvent, type ReactNode, useEffect, useState } from 'react'
 
 import { useDialog } from './Dialog'
+import { MenuTreeList } from './MenuTreeList'
+import { allItems, type Drop, dropItem, height, removeItem, withSiblings } from './menuTree'
 
 type CardImage = { url: string; alt?: string; width?: number; height?: number; isPlaceholder?: boolean }
 type FeaturedBlog = { id: number; title: string; href: string; excerpt: string; image: CardImage }
@@ -78,27 +77,10 @@ const normalize = (items: Item[], flat: boolean, parent = 0, depth = 0): Item[] 
     ...(flat ? {} : Object.fromEntries(Object.entries(DEPTH_DEFAULTS[depth] ?? {}).filter(([key]) => !(key in item)))),
   }))
 
-const allItems = (items: Item[]): Item[] => items.flatMap((item) => [item, ...allItems(item.children)])
-const height = (item: Item): number => (item.children.length ? 1 + Math.max(...item.children.map(height)) : 0)
-
-const withSiblings = (items: Item[], parentId: number, change: (siblings: Item[]) => Item[]): Item[] =>
-  parentId === 0
-    ? change(items)
-    : items.map((item) =>
-        item.id === parentId
-          ? { ...item, children: change(item.children) }
-          : { ...item, children: withSiblings(item.children, parentId, change) },
-      )
-
 const updateItem = (items: Item[], id: number, patch: Partial<Item>): Item[] =>
   items.map((item) =>
     item.id === id ? { ...item, ...patch } : { ...item, children: updateItem(item.children, id, patch) },
   )
-
-const removeItem = (items: Item[], id: number): Item[] =>
-  items.filter((item) => item.id !== id).map((item) => ({ ...item, children: removeItem(item.children, id) }))
-
-const stop = (event: MouseEvent) => event.stopPropagation()
 
 const Row = ({ children }: { children: ReactNode }) => (
   <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>{children}</div>
@@ -116,7 +98,8 @@ export const MenuEditor: JSONFieldClientComponent = (props) => {
   const [rawJson, setRawJson] = useState(false)
   const { dialog, alert, confirm } = useDialog()
   const [expanded, setExpanded] = useState<Set<number>>(new Set())
-  const [undo, setUndo] = useState<{ tree: Item[]; title: string } | null>(null)
+  const [shown, setShown] = useState<Set<number>>(new Set())
+  const [undo, setUndo] = useState<{ tree: Item[]; message: string } | null>(null)
 
   useEffect(() => {
     fetch(
@@ -150,33 +133,34 @@ export const MenuEditor: JSONFieldClientComponent = (props) => {
 
   const nextId = () => Math.max(0, ...allItems(tree).map((item) => item.id)) + 1
   const update = (id: number, patch: Partial<Item>) => save(updateItem(tree, id, patch))
-  const add = (parentId: number) =>
+  const show = (id: number) => setShown((previous) => new Set([...previous, id]))
+  const add = (parentId: number) => {
+    show(parentId)
     save(
       withSiblings(tree, parentId, (siblings) => [
         ...siblings,
         { id: nextId(), title: 'New item', url: HEADING_URL, target: '', parent: parentId, depth: 0, classes: [], children: [] },
       ]),
     )
+  }
   const remove = async (item: Item) => {
     if (item.children.length && !(await confirm(`Delete "${item.title}" and its ${item.children.length} sub-items?`))) return
     save(removeItem(tree, item.id))
-    setUndo({ tree, title: item.title })
+    setUndo({ tree, message: `Removed "${item.title}"` })
   }
-  const reorder = (parentId: number, from: number, to: number) =>
-    save(
-      withSiblings(tree, parentId, (siblings) => {
-        const next = [...siblings]
-        const [moved] = next.splice(from, 1)
-        next.splice(to, 0, moved)
-        return next
-      }),
-    )
+  const move = (item: Item, next: Item[]) => {
+    if (JSON.stringify(next) === JSON.stringify(tree)) return
+    save(next)
+    setUndo({ tree, message: `Moved "${item.title}"` })
+  }
   const indent = (item: Item, siblings: Item[]) => {
     const index = siblings.findIndex((sibling) => sibling.id === item.id)
     const target = siblings[index - 1]
     if (!target) return
     if (item.depth + 1 + height(item) > MAX_DEPTH) return alert('Menus go 3 levels deep at most')
-    save(
+    show(target.id)
+    move(
+      item,
       withSiblings(removeItem(tree, item.id), item.parent, (current) =>
         current.map((sibling) => (sibling.id === target.id ? { ...sibling, children: [...sibling.children, item] } : sibling)),
       ),
@@ -185,7 +169,8 @@ export const MenuEditor: JSONFieldClientComponent = (props) => {
   const outdent = (item: Item) => {
     const parent = allItems(tree).find((candidate) => candidate.id === item.parent)
     if (!parent) return
-    save(
+    move(
+      item,
       withSiblings(removeItem(tree, item.id), parent.parent, (siblings) => {
         const index = siblings.findIndex((sibling) => sibling.id === parent.id)
         return [...siblings.slice(0, index + 1), item, ...siblings.slice(index + 1)]
@@ -193,8 +178,10 @@ export const MenuEditor: JSONFieldClientComponent = (props) => {
     )
   }
 
-  const moveTo = (item: Item, parentId: number) =>
-    save(withSiblings(removeItem(tree, item.id), parentId, (siblings) => [...siblings, item]))
+  const moveTo = (item: Item, parentId: number) => {
+    show(parentId)
+    move(item, withSiblings(removeItem(tree, item.id), parentId, (siblings) => [...siblings, item]))
+  }
   const moveTargets = (item: Item) => {
     const blocked = new Set(allItems([item]).map((candidate) => candidate.id))
     const fits = (depth: number) => depth + height(item) <= maxDepth
@@ -206,11 +193,10 @@ export const MenuEditor: JSONFieldClientComponent = (props) => {
     ]
   }
 
-  const toggle = (id: number, collapsed: boolean) =>
+  const toggle = (id: number) =>
     setExpanded((previous) => {
       const next = new Set(previous)
-      if (collapsed) next.delete(id)
-      else next.add(id)
+      if (!next.delete(id)) next.add(id)
       return next
     })
 
@@ -434,72 +420,37 @@ export const MenuEditor: JSONFieldClientComponent = (props) => {
     )
   }
 
-  const renderList = (items: Item[], parentId: number): ReactNode => (
-    <DraggableSortable
-      ids={items.map((item) => String(item.id))}
-      onDragEnd={({ moveFromIndex, moveToIndex }) => reorder(parentId, moveFromIndex, moveToIndex)}
-    >
-      {items.map((item, index) => (
-        <DraggableSortableItem disabled={readOnly} id={String(item.id)} key={item.id}>
-          {({ attributes, listeners, setNodeRef, transform, transition }) => (
-            <div ref={setNodeRef} style={{ transform, transition, marginBottom: 8 }}>
-              <Collapsible
-                actions={
-                  !readOnly && (
-                    <div onClick={stop} style={{ display: 'flex', gap: 4 }}>
-                      {index > 0 && !flat && (
-                        <Button buttonStyle="secondary" margin={false} onClick={() => indent(item, items)} size="small" tooltip="Move under the item above">
-                          →
-                        </Button>
-                      )}
-                      {item.depth > 0 && (
-                        <Button buttonStyle="secondary" margin={false} onClick={() => outdent(item)} size="small" tooltip="Move up one level">
-                          ←
-                        </Button>
-                      )}
-                      <Button buttonStyle="secondary" margin={false} onClick={() => remove(item)} size="small">
-                        Delete
-                      </Button>
-                    </div>
-                  )
-                }
-                dragHandleProps={{ id: String(item.id), attributes, listeners }}
-                header={
-                  <span>
-                    {item.title} <small style={{ opacity: 0.6 }}>{levelName(item.depth)} · {item.url}</small>
-                  </span>
-                }
-                isCollapsed={!expanded.has(item.id)}
-                onToggle={(collapsed) => toggle(item.id, collapsed)}
-              >
-                {expanded.has(item.id) && renderFields(item)}
-                {expanded.has(item.id) && item.depth < maxDepth && (
-                  <div style={{ marginTop: 16, paddingLeft: 16, borderLeft: '2px solid var(--theme-elevation-150)' }}>
-                    {renderList(item.children, item.id)}
-                    {!readOnly && (
-                      <Button buttonStyle="secondary" margin={false} onClick={() => add(item.id)} size="small">
-                        + Add {LEVEL_NAMES[item.depth + 1]?.toLowerCase()}
-                      </Button>
-                    )}
-                  </div>
-                )}
-              </Collapsible>
-            </div>
-          )}
-        </DraggableSortableItem>
-      ))}
-    </DraggableSortable>
+  const renderActions = (item: Item, siblings: Item[]) => (
+    <>
+      {siblings[0] !== item && !flat && (
+        <Button buttonStyle="secondary" margin={false} onClick={() => indent(item, siblings)} size="small" tooltip="Move under the item above">
+          →
+        </Button>
+      )}
+      {item.depth > 0 && (
+        <Button buttonStyle="secondary" margin={false} onClick={() => outdent(item)} size="small" tooltip="Move up one level">
+          ←
+        </Button>
+      )}
+      {item.depth < maxDepth && (
+        <Button buttonStyle="secondary" margin={false} onClick={() => add(item.id)} size="small" tooltip={`Add ${LEVEL_NAMES[item.depth + 1]?.toLowerCase()}`}>
+          +
+        </Button>
+      )}
+      <Button buttonStyle="secondary" margin={false} onClick={() => remove(item)} size="small">
+        Delete
+      </Button>
+    </>
   )
 
   return (
     <div className="field-type menu-editor">
       {dialog}
-      <style>{'.menu-editor .collapsible__actions { width: auto; margin-inline-end: 12px; position: relative; z-index: 1; }'}</style>
       <h4>Menu items</h4>
       <p style={{ opacity: 0.6 }}>
         {flat
           ? 'Drag to reorder. Changes go live when you save'
-          : 'Drag to reorder. → moves an item under the one above it, ← moves it up a level, "Move under" sends it to any other item. Changes go live when you save'}
+          : 'Drag an item anywhere: between two items, or onto an item to put it inside. Click an item to edit it. Changes go live when you save'}
       </p>
       {undo && (
         <div
@@ -513,7 +464,7 @@ export const MenuEditor: JSONFieldClientComponent = (props) => {
             borderRadius: 4,
           }}
         >
-          <span style={{ flex: 1 }}>Removed "{undo.title}". Changes go live when you save</span>
+          <span style={{ flex: 1 }}>{undo.message}. Changes go live when you save</span>
           <Button buttonStyle="secondary" margin={false} onClick={() => save(undo.tree)} size="small">
             Undo
           </Button>
@@ -522,7 +473,22 @@ export const MenuEditor: JSONFieldClientComponent = (props) => {
           </Button>
         </div>
       )}
-      {renderList(tree, 0)}
+      <MenuTreeList
+        levelName={levelName}
+        maxDepth={maxDepth}
+        onDrop={(item: Item, drop: Drop) => {
+          if (drop.position === 'inside') show(drop.targetId)
+          move(item, dropItem(tree, item.id, drop))
+        }}
+        onShownChange={setShown}
+        onToggle={toggle}
+        open={expanded}
+        readOnly={readOnly}
+        renderActions={renderActions}
+        renderFields={renderFields}
+        shown={shown}
+        tree={tree}
+      />
       <div style={{ display: 'flex', gap: 8, marginTop: 12, alignItems: 'center' }}>
         {!readOnly && (
           <Button margin={false} onClick={() => add(0)} size="small">
