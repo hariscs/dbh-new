@@ -14,6 +14,8 @@ import {
 import type { JSONFieldClientComponent } from 'payload'
 import { type ChangeEvent, type MouseEvent, useState } from 'react'
 
+import { useDialog } from './Dialog'
+
 import { FIELD_TYPES, type FieldDefinition } from './labels'
 
 const KEY_LENGTH = 13
@@ -69,6 +71,7 @@ export const FieldBuilder: JSONFieldClientComponent = (props) => {
   const { path, readOnly } = props
   const { value, setValue } = useField<FieldDefinition[]>({ path })
   const [rawJson, setRawJson] = useState(false)
+  const { dialog, confirm } = useDialog()
   const [savedKeys] = useState(() => new Set((value ?? []).map((field) => field.key)))
 
   const jsonToggle = (
@@ -81,9 +84,9 @@ export const FieldBuilder: JSONFieldClientComponent = (props) => {
   const fields = value ?? []
   const update = (key: string, patch: Partial<FieldDefinition>) =>
     setValue(fields.map((field) => (field.key === key ? { ...field, ...patch } : field)))
-  const remove = (field: FieldDefinition) => {
+  const remove = async (field: FieldDefinition) => {
     const warning = savedKeys.has(field.key) ? ' Values already saved on pages stay in the data but are no longer shown here.' : ''
-    if (window.confirm(`Delete the field "${field.label}"?${warning}`)) setValue(fields.filter((other) => other.key !== field.key))
+    if (await confirm(`Delete the field "${field.label}"?${warning}`)) setValue(fields.filter((other) => other.key !== field.key))
   }
   const add = () => setValue([...fields, { key: newKey(), name: '', label: 'New field', type: 'text' }])
   const reorder = (from: number, to: number) => {
@@ -216,7 +219,8 @@ export const FieldBuilder: JSONFieldClientComponent = (props) => {
 
   return (
     <div className="field-type field-builder">
-      <style>{'.field-builder .collapsible__actions { width: auto; margin-inline-end: 12px; }'}</style>
+      {dialog}
+      <style>{'.field-builder .collapsible__actions { width: auto; margin-inline-end: 12px; position: relative; z-index: 1; }'}</style>
       <h4>Fields</h4>
       <p style={{ opacity: 0.6 }}>
         Drag to reorder. New fields show on pages right away; the website shows them once a developer adds them to a template

@@ -15,6 +15,8 @@ import {
 import type { JSONFieldClientComponent } from 'payload'
 import { type ChangeEvent, type MouseEvent, type ReactNode, useEffect, useState } from 'react'
 
+import { useDialog } from './Dialog'
+
 type CardImage = { url: string; alt?: string; width?: number; height?: number; isPlaceholder?: boolean }
 type FeaturedBlog = { id: number; title: string; href: string; excerpt: string; image: CardImage }
 type Item = {
@@ -112,6 +114,9 @@ export const MenuEditor: JSONFieldClientComponent = (props) => {
   const [pages, setPages] = useState<PageDoc[]>([])
   const [media, setMedia] = useState<MediaDoc[]>([])
   const [rawJson, setRawJson] = useState(false)
+  const { dialog, alert, confirm } = useDialog()
+  const [expanded, setExpanded] = useState<Set<number>>(new Set())
+  const [undo, setUndo] = useState<{ tree: Item[]; title: string } | null>(null)
 
   useEffect(() => {
     fetch(
@@ -136,7 +141,10 @@ export const MenuEditor: JSONFieldClientComponent = (props) => {
   if (rawJson) return <div>{jsonToggle}<JSONField {...props} /></div>
 
   const tree = value ?? []
-  const save = (next: Item[]) => setValue(normalize(next, flat))
+  const save = (next: Item[]) => {
+    setUndo(null)
+    setValue(normalize(next, flat))
+  }
   const pageByHref = new Map(pages.map((page) => [hrefOf(page), page]))
   const pageOptions = pages.map((page) => ({ label: `${page.title} — ${hrefOf(page)}`, value: hrefOf(page) }))
 
@@ -149,9 +157,10 @@ export const MenuEditor: JSONFieldClientComponent = (props) => {
         { id: nextId(), title: 'New item', url: HEADING_URL, target: '', parent: parentId, depth: 0, classes: [], children: [] },
       ]),
     )
-  const remove = (item: Item) => {
-    if (item.children.length && !window.confirm(`Delete "${item.title}" and its ${item.children.length} sub-items?`)) return
+  const remove = async (item: Item) => {
+    if (item.children.length && !(await confirm(`Delete "${item.title}" and its ${item.children.length} sub-items?`))) return
     save(removeItem(tree, item.id))
+    setUndo({ tree, title: item.title })
   }
   const reorder = (parentId: number, from: number, to: number) =>
     save(
@@ -166,7 +175,7 @@ export const MenuEditor: JSONFieldClientComponent = (props) => {
     const index = siblings.findIndex((sibling) => sibling.id === item.id)
     const target = siblings[index - 1]
     if (!target) return
-    if (item.depth + 1 + height(item) > MAX_DEPTH) return window.alert('Menus go 3 levels deep at most')
+    if (item.depth + 1 + height(item) > MAX_DEPTH) return alert('Menus go 3 levels deep at most')
     save(
       withSiblings(removeItem(tree, item.id), item.parent, (current) =>
         current.map((sibling) => (sibling.id === target.id ? { ...sibling, children: [...sibling.children, item] } : sibling)),
@@ -183,6 +192,27 @@ export const MenuEditor: JSONFieldClientComponent = (props) => {
       }),
     )
   }
+
+  const moveTo = (item: Item, parentId: number) =>
+    save(withSiblings(removeItem(tree, item.id), parentId, (siblings) => [...siblings, item]))
+  const moveTargets = (item: Item) => {
+    const blocked = new Set(allItems([item]).map((candidate) => candidate.id))
+    const fits = (depth: number) => depth + height(item) <= maxDepth
+    return [
+      ...(item.parent !== 0 ? [{ label: 'Top level', value: '0' }] : []),
+      ...allItems(tree)
+        .filter((candidate) => !blocked.has(candidate.id) && candidate.id !== item.parent && fits(candidate.depth + 1))
+        .map((candidate) => ({ label: `${'— '.repeat(candidate.depth)}${candidate.title}`, value: String(candidate.id) })),
+    ]
+  }
+
+  const toggle = (id: number, collapsed: boolean) =>
+    setExpanded((previous) => {
+      const next = new Set(previous)
+      if (collapsed) next.delete(id)
+      else next.add(id)
+      return next
+    })
 
   const linkType = (url: string) => (url === HEADING_URL ? 'heading' : pageByHref.has(url) ? 'page' : 'custom')
 
@@ -242,6 +272,17 @@ export const MenuEditor: JSONFieldClientComponent = (props) => {
             />{' '}
             Open in a new tab
           </label>
+        )}
+        {!flat && !readOnly && (
+          <SelectInput
+            label="Move under"
+            name={`${key}.moveTo`}
+            onChange={(option) => !Array.isArray(option) && option && moveTo(item, Number(option.value))}
+            options={moveTargets(item)}
+            path={`${key}.moveTo`}
+            placeholder="Choose a new parent"
+            value=""
+          />
         )}
         {!flat && item.depth === 0 && renderFeaturedBlogs(item)}
         {!flat && item.depth === 1 && (
@@ -428,10 +469,11 @@ export const MenuEditor: JSONFieldClientComponent = (props) => {
                     {item.title} <small style={{ opacity: 0.6 }}>{levelName(item.depth)} · {item.url}</small>
                   </span>
                 }
-                initCollapsed
+                isCollapsed={!expanded.has(item.id)}
+                onToggle={(collapsed) => toggle(item.id, collapsed)}
               >
-                {renderFields(item)}
-                {item.depth < maxDepth && (
+                {expanded.has(item.id) && renderFields(item)}
+                {expanded.has(item.id) && item.depth < maxDepth && (
                   <div style={{ marginTop: 16, paddingLeft: 16, borderLeft: '2px solid var(--theme-elevation-150)' }}>
                     {renderList(item.children, item.id)}
                     {!readOnly && (
@@ -451,13 +493,35 @@ export const MenuEditor: JSONFieldClientComponent = (props) => {
 
   return (
     <div className="field-type menu-editor">
-      <style>{'.menu-editor .collapsible__actions { width: auto; margin-inline-end: 12px; }'}</style>
+      {dialog}
+      <style>{'.menu-editor .collapsible__actions { width: auto; margin-inline-end: 12px; position: relative; z-index: 1; }'}</style>
       <h4>Menu items</h4>
       <p style={{ opacity: 0.6 }}>
         {flat
           ? 'Drag to reorder. Changes go live when you save'
-          : 'Drag to reorder. → moves an item under the one above it, ← moves it up a level. Changes go live when you save'}
+          : 'Drag to reorder. → moves an item under the one above it, ← moves it up a level, "Move under" sends it to any other item. Changes go live when you save'}
       </p>
+      {undo && (
+        <div
+          style={{
+            display: 'flex',
+            gap: 12,
+            alignItems: 'center',
+            padding: '8px 12px',
+            marginBottom: 12,
+            border: '1px solid var(--theme-elevation-150)',
+            borderRadius: 4,
+          }}
+        >
+          <span style={{ flex: 1 }}>Removed "{undo.title}". Changes go live when you save</span>
+          <Button buttonStyle="secondary" margin={false} onClick={() => save(undo.tree)} size="small">
+            Undo
+          </Button>
+          <Button buttonStyle="secondary" margin={false} onClick={() => setUndo(null)} size="small">
+            Dismiss
+          </Button>
+        </div>
+      )}
       {renderList(tree, 0)}
       <div style={{ display: 'flex', gap: 8, marginTop: 12, alignItems: 'center' }}>
         {!readOnly && (
