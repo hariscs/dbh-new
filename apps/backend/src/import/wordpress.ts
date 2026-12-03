@@ -30,6 +30,17 @@ type AcfField = {
   returnFormat?: string
   newLines?: string
   displayFormat?: string
+  subFields: AcfField[]
+}
+type GalleryImage = {
+  id: number
+  url: string
+  alt: string
+  title: string
+  caption: string
+  width: number | null
+  height: number | null
+  sizes: { thumbnail: string; medium: string; large: string; full: string }
 }
 type Post = {
   ID: number
@@ -159,17 +170,26 @@ for (const row of await query<{ post_type: string; post_content: string }>(
 }
 
 const acfFields = new Map<string, AcfField>()
-for (const row of await query<{ post_name: string; post_excerpt: string; post_content: string }>(
-  `select post_name, post_excerpt, post_content from wp_posts where post_type = 'acf-field'`,
-)) {
+const acfFieldsById = new Map<number, AcfField>()
+const acfFieldRows = await query<{ ID: number; post_parent: number; post_name: string; post_excerpt: string; post_content: string }>(
+  `select ID, post_parent, post_name, post_excerpt, post_content from wp_posts
+   where post_type = 'acf-field' order by menu_order, ID`,
+)
+for (const row of acfFieldRows) {
   const settings = maybeUnserialize(row.post_content) as Record<string, string>
-  acfFields.set(row.post_name, {
+  const field = {
     name: row.post_excerpt,
     type: settings.type,
     returnFormat: settings.return_format,
     newLines: settings.new_lines,
     displayFormat: settings.return_format ?? settings.display_format,
-  })
+    subFields: [],
+  }
+  acfFields.set(row.post_name, field)
+  acfFieldsById.set(row.ID, field)
+}
+for (const row of acfFieldRows) {
+  acfFieldsById.get(row.post_parent)?.subFields.push(acfFieldsById.get(row.ID) as AcfField)
 }
 
 const fieldGroups = await query<{ ID: number; post_name: string; post_title: string; post_content: string }>(
@@ -243,9 +263,6 @@ for (const meta of metaByPost.values()) {
     if (id > 0) imageIds.add(id)
   }
 }
-const attachmentIds = new Set(
-  (await query<{ ID: number }>(`select ID from wp_posts where post_type = 'attachment'`)).map((row) => row.ID),
-)
 const attachments = new Map<number, { url: string; alt: string }>()
 if (imageIds.size) {
   for (const row of await query<{ post_id: number; meta_key: string; meta_value: string }>(
@@ -257,6 +274,63 @@ if (imageIds.size) {
     if (row.meta_key === '_wp_attached_file') attachment.url = `${home}/wp-content/uploads/${row.meta_value}`
     else attachment.alt = row.meta_value
     attachments.set(row.post_id, attachment)
+  }
+}
+
+const galleryIds = new Set<number>(Object.values(FALLBACK_VALUES).flat())
+for (const meta of metaByPost.values()) {
+  for (const [key, reference] of meta) {
+    if (!key.startsWith('_') || acfFields.get(reference)?.type !== 'gallery') continue
+    const ids = maybeUnserialize(meta.get(key.slice(1)) ?? null)
+    for (const id of ids && typeof ids === 'object' ? Object.values(ids) : []) galleryIds.add(Number(id))
+  }
+}
+const galleryImages = new Map<number, GalleryImage>()
+if (galleryIds.size) {
+  for (const row of await query<{ ID: number; post_title: string; post_excerpt: string }>(
+    `select ID, post_title, post_excerpt from wp_posts where post_type = 'attachment' and ID in (?)`,
+    [[...galleryIds]],
+  )) {
+    galleryImages.set(row.ID, {
+      id: row.ID,
+      url: '',
+      alt: '',
+      title: row.post_title,
+      caption: row.post_excerpt,
+      width: null,
+      height: null,
+      sizes: { thumbnail: '', medium: '', large: '', full: '' },
+    })
+  }
+  for (const row of await query<{ post_id: number; meta_key: string; meta_value: string }>(
+    `select post_id, meta_key, meta_value from wp_postmeta
+     where post_id in (?) and meta_key in ('_wp_attached_file', '_wp_attachment_image_alt', '_wp_attachment_metadata')`,
+    [[...galleryImages.keys()]],
+  )) {
+    const image = galleryImages.get(row.post_id) as GalleryImage
+    if (row.meta_key === '_wp_attached_file') image.url = `${home}/wp-content/uploads/${row.meta_value}`
+    if (row.meta_key === '_wp_attachment_image_alt') image.alt = row.meta_value
+    if (row.meta_key !== '_wp_attachment_metadata') continue
+    const metadata = (maybeUnserialize(row.meta_value) ?? {}) as {
+      width?: number
+      height?: number
+      sizes?: Record<string, { file?: string }>
+    }
+    image.width = metadata.width ?? null
+    image.height = metadata.height ?? null
+    image.sizes = {
+      ...image.sizes,
+      ...Object.fromEntries((['thumbnail', 'medium', 'large'] as const).map((size) => [size, metadata.sizes?.[size]?.file ?? ''])),
+    }
+  }
+  for (const image of galleryImages.values()) {
+    const folder = image.url.replace(/[^/]*$/, '')
+    image.sizes = {
+      thumbnail: image.sizes.thumbnail ? `${folder}${image.sizes.thumbnail}` : image.url,
+      medium: image.sizes.medium ? `${folder}${image.sizes.medium}` : image.url,
+      large: image.sizes.large ? `${folder}${image.sizes.large}` : image.url,
+      full: image.url,
+    }
   }
 }
 
@@ -313,9 +387,9 @@ const formatAcfValue = (field: AcfField, raw: string): unknown => {
     case 'gallery': {
       if (isEmpty(value)) return false
       const ids = value && typeof value === 'object' ? Object.values(value) : [value]
-      return ids.some((id) => attachmentIds.has(Number(id))) ? value : false
+      const images = ids.map((id) => galleryImages.get(Number(id))).filter((image) => !!image?.url)
+      return images.length ? images : false
     }
-    case 'repeater':
     case 'relationship':
     case 'post_object':
       if (isEmpty(value)) return false
@@ -329,8 +403,47 @@ const formatAcfValue = (field: AcfField, raw: string): unknown => {
   }
 }
 
+const addValue = (fields: Record<string, unknown>, key: string, value: unknown) => {
+  if (Array.isArray(value)) {
+    fields[key] = value
+    return
+  }
+  if (value && typeof value === 'object' && 'url' in value) {
+    fields[key] = String(value.url)
+    if ('alt' in value && value.alt) fields[`${key}___alt`] = String(value.alt)
+    if ('title' in value && value.title && !('alt' in value)) fields[`${key}___title`] = decodeEntities(String(value.title))
+    if ('target' in value && value.target) fields[`${key}___target`] = String(value.target)
+    return
+  }
+  const normalized = normalizeValue(value)
+  if (normalized !== null) fields[key] = normalized
+}
+
+const addRepeaterRows = (
+  fields: Record<string, unknown>,
+  meta: Map<string, string>,
+  field: AcfField,
+  metaKey: string,
+  fieldKey: string,
+) => {
+  const rows = Number(meta.get(metaKey)) || 0
+  if (!rows) return addValue(fields, fieldKey, false)
+  for (let row = 0; row < rows; row++) {
+    for (const subField of field.subFields) {
+      const subMetaKey = `${metaKey}_${row}_${subField.name}`
+      const subFieldKey = `${fieldKey}[${row}].${subField.name}`
+      if (subField.type === 'repeater') {
+        addRepeaterRows(fields, meta, subField, subMetaKey, subFieldKey)
+        continue
+      }
+      const raw = meta.get(subMetaKey)
+      if (raw !== undefined) addValue(fields, subFieldKey, formatAcfValue(subField, raw))
+    }
+  }
+}
+
 const buildFields = (post: Post) => {
-  const fields: Record<string, string> = {}
+  const fields: Record<string, unknown> = {}
   const meta = metaByPost.get(post.ID) ?? new Map<string, string>()
 
   for (const [key, raw] of meta) {
@@ -339,16 +452,16 @@ const buildFields = (post: Post) => {
     if (!reference) continue
     const field = acfFields.get(reference)
     if (!field || field.name !== key) continue
-
-    const fallback = FALLBACK_VALUES[key]
-    const value = fallback && isEmpty(maybeUnserialize(raw)) ? fallback : formatAcfValue(field, raw)
-    if (value && typeof value === 'object' && 'url' in value) {
-      fields[key] = String(value.url)
-      if ('alt' in value && value.alt) fields[`${key}___alt`] = String(value.alt)
+    if (field.type === 'repeater') {
+      addRepeaterRows(fields, meta, field, key, key)
       continue
     }
-    const normalized = normalizeValue(value)
-    if (normalized !== null) fields[key] = normalized
+
+    const fallback = FALLBACK_VALUES[key]
+    const value = fallback && isEmpty(maybeUnserialize(raw))
+      ? fallback.map((id) => galleryImages.get(id)).filter((image) => !!image?.url)
+      : formatAcfValue(field, raw)
+    addValue(fields, key, value)
   }
   return fields
 }
