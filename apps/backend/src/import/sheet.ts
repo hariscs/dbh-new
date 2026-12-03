@@ -20,6 +20,7 @@ const UNSUPPORTED_FIELD_TYPES = ['gallery', 'repeater', 'relationship', 'post_ob
 const DEFAULT_ROBOTS = 'index, follow'
 const DEFAULT_DATE_FORMAT = 'd/m/Y'
 const HEADER_LINES = 1
+const SITE_NAME = 'District Behavioral Health'
 const CHANGE_PREVIEW_LENGTH = 160
 const CLEARED_VALUES = ['', 'false']
 
@@ -72,6 +73,8 @@ const sanitizeTitle = (text: string) =>
     .replace(/^-|-$/g, '')
 
 const escapeTermName = (name: string) => name.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+const fillSiteName = (text: string) => text.replace(/%sitename%/gi, SITE_NAME)
 
 const seoTitleOf = (raw: string) =>
   decodeEntities(
@@ -298,7 +301,7 @@ export const importSheet = async ({
     const keepsCurrent = (cell: string | undefined) => Boolean(existing) && !clearBlank && !cell?.trim()
     for (const column of fieldColumns) {
       if (keepsCurrent(row[column])) continue
-      const value = formatCell(fieldsByName.get(column) as Field, row[column] ?? '', globals)
+      const value = formatCell(fieldsByName.get(column) as Field, fillSiteName(row[column] ?? ''), globals)
       if (fieldsByName.get(column)?.type === 'image' && fields[column] !== value) delete fields[`${column}___alt`]
       fields[column] = value
     }
@@ -306,14 +309,16 @@ export const importSheet = async ({
     const termIds: TermIds = { ...existing?.termIds }
     for (const [column, taxonomy] of Object.entries(TAXONOMY_COLUMNS)) {
       const cell = row[column]?.trim()
-      if (cell) termIds[taxonomy] = termIdsFor(taxonomy, cell)
+      if (!cell) continue
+      const ids = termIdsFor(taxonomy, cell)
+      if (!sameIds(termIds[taxonomy] ?? [], ids)) termIds[taxonomy] = ids
     }
 
     const seo: Fields = { ...existing?.seo }
     if (('rank_math_title' in row && !keepsCurrent(row.rank_math_title)) || !existing) {
-      seo.title = seoTitleOf(row.rank_math_title?.trim() || wptexturize(pageTitle))
+      seo.title = seoTitleOf(fillSiteName(row.rank_math_title?.trim() || wptexturize(pageTitle)))
     }
-    if (('rank_math_description' in row && !keepsCurrent(row.rank_math_description)) || !existing) seo.description = decodeEntities(row.rank_math_description ?? '')
+    if (('rank_math_description' in row && !keepsCurrent(row.rank_math_description)) || !existing) seo.description = decodeEntities(fillSiteName(row.rank_math_description ?? ''))
     if (('rank_math_robots' in row && !keepsCurrent(row.rank_math_robots)) || !existing) seo.robots = robotsOf(row.rank_math_robots ?? '')
 
     if (!dryRun) {
@@ -327,7 +332,9 @@ export const importSheet = async ({
     if (existing) {
       const changes = [
         ...changesOf({ title: existing.title, slug: existing.slug, parent: existing.parentWpId }, { title: pageTitle, slug, parent: parentWpId }),
-        ...changesOf(existing.fields, fields),
+        ...changesOf(existing.fields, fields).filter(
+          ({ field }) => !(existing.fieldTaxonomies.includes(field) && termIds[field]?.length),
+        ),
         ...changesOf(existing.seo, seo, 'seo.'),
         ...changesOf(existing.termIds, termIds, 'terms.'),
       ]

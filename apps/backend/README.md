@@ -83,6 +83,7 @@ Admin features:
 | Categories & tags | `terms`, `src/admin/TaxonomyTabs.tsx` | A tab per taxonomy with counts and the post types it is attached to |
 | Dialogs | `src/admin/Dialog.tsx` | In-admin confirm / alert / prompt; no browser popups |
 | Custom field groups | `field-groups`, `src/admin/FieldBuilder.tsx` | Types, choices, required, min/max length, pattern. Checked on admin saves only (`validateFields` in `Pages.ts`); imports skip it |
+| Sheet import | `sheet-imports`, `src/import/sheet.ts` | CSV with the ACF names on row 1 (the sheet's `import` tab). Dry run is on by default; the report lists every changed value per page. On existing pages a blank cell keeps the current value unless "Clear Blank" is ticked. `%sitename%` is filled in. Fields named after a taxonomy (`geo`) are rebuilt from the page's terms on save, so the sheet's value is ignored there. Gallery, repeater and relationship columns are skipped |
 | Redirects | `redirects` | `from` must start with `/` |
 | Activity log | `activity-log`, `src/content/activity.ts` | Written by hooks on every collection, read only |
 | Draft preview | `src/content/preview.ts` | Preview on a draft opens a signed one-hour link to the frontend's `/api/preview`; page-data returns drafts only with the `x-preview-secret` header |

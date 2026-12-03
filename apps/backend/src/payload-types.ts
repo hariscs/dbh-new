@@ -413,6 +413,10 @@ export interface SheetImport {
    * Ticked: only shows what would change. Untick to apply the changes
    */
   dryRun?: boolean | null;
+  /**
+   * Unticked: a blank cell keeps the page's current value. Ticked: blank cells empty those fields, like WP All Import
+   */
+  clearBlank?: boolean | null;
   summary?: string | null;
   report?:
     | {
@@ -754,6 +758,7 @@ export interface MenusSelect<T extends boolean = true> {
  */
 export interface SheetImportsSelect<T extends boolean = true> {
   dryRun?: T;
+  clearBlank?: T;
   summary?: T;
   report?: T;
   updatedAt?: T;
