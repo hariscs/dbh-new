@@ -5,10 +5,12 @@ import { logChange, logDelete } from '../content/activity'
 import { revalidateSite } from '../content/revalidate'
 import { importSheet, type SheetReport } from '../import/sheet'
 
-const summaryOf = (report: SheetReport, dryRun: boolean) =>
+export const summaryOf = (report: SheetReport, dryRun: boolean) =>
   `${dryRun ? 'Dry run: ' : ''}${report.created.length} created, ${report.updated.length} updated, ` +
   `${report.skipped.length} skipped, ${report.fieldsChanged} values changed, ${report.fieldsCleared} cleared, ` +
-  `${report.termsCreated.length} terms created`
+  `${report.termsCreated.length} terms created` +
+  (report.ignoredRows ? `, ${report.ignoredRows} rows not marked Select ignored` : '') +
+  (report.stagingAddresses.length ? `, STAGING ADDRESSES in ${report.stagingAddresses.length} columns` : '')
 
 const runImport: CollectionBeforeChangeHook = async ({ data, operation, req }) => {
   if (operation !== 'create') return data
@@ -29,7 +31,7 @@ export const SheetImports: CollectionConfig = {
   labels: { singular: 'Sheet import', plural: 'Import from Sheet' },
   admin: {
     group: 'Settings',
-    description: 'Upload a Google Sheet CSV to create or update pages, like WP All Import. Rows match pages by WordPress ID',
+    description: 'Upload a Google Sheet CSV (the import tab, or the main tab: only rows with Status "Select" are used). Rows match pages by WordPress ID',
     useAsTitle: 'filename',
     defaultColumns: ['filename', 'summary', 'createdAt'],
   },

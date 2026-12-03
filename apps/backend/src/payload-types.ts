@@ -402,7 +402,7 @@ export interface Menu {
   createdAt: string;
 }
 /**
- * Upload a Google Sheet CSV to create or update pages, like WP All Import. Rows match pages by WordPress ID
+ * Upload a Google Sheet CSV (the import tab, or the main tab: only rows with Status "Select" are used). Rows match pages by WordPress ID
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "sheet-imports".

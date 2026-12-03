@@ -46,6 +46,22 @@ push to `main` deploys the live website.
    Never run PHP from a dump or from `uploads`: that site was compromised in November 2026.
 7. **Don't touch the servers, AWS or DNS** without an explicit go.
 
+## Importing a Google Sheet
+
+Use this when the user gives you a content sheet. Only import sheets made for this site: rows match pages by
+WordPress ID, so another site's sheet can overwrite the wrong pages.
+
+1. Get a CSV: in Google Sheets open the `import` tab (or the main tab) and use File → Download → CSV. Keep it
+   outside the repository.
+2. Dry run, writes nothing: `pnpm --dir apps/backend sheet:import <file.csv>`
+3. Show the user what changes: pages, cleared values, skipped rows, new terms, staging addresses, and anything
+   odd (old stats, `Not found`). Then **stop and wait for a go**.
+4. Apply on the local database: `pnpm --dir apps/backend sheet:import <file.csv> apply`. Back it up first.
+5. On a server, back up the database, then add `allow-remote`, only after the user approved that exact import there.
+
+Options are plain words, not `--flags`. `clear-blank` empties fields whose cells are blank: never use it unless the
+user asks for exactly that. Don't write pages to the database any other way.
+
 ## Checks
 
 - `pnpm --dir apps/backend exec tsc --noEmit` must be clean: the production build type-checks.

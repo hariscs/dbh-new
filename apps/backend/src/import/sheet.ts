@@ -19,7 +19,9 @@ const SEO_COLUMNS = ['rank_math_title', 'rank_math_description', 'rank_math_robo
 const UNSUPPORTED_FIELD_TYPES = ['gallery', 'repeater', 'relationship', 'post_object', 'link']
 const DEFAULT_ROBOTS = 'index, follow'
 const DEFAULT_DATE_FORMAT = 'd/m/Y'
-const HEADER_LINES = 1
+const HEADER_SEARCH_ROWS = 10
+const SELECTED_STATUS = 'Select'
+const STAGING_ADDRESS = /https?:\/\/([^/\s"'<>|]*(?:staging|cloudwaysapps\.com)[^/\s"'<>|]*)/gi
 const SITE_NAME = 'District Behavioral Health'
 const CHANGE_PREVIEW_LENGTH = 160
 const CLEARED_VALUES = ['', 'false']
@@ -48,6 +50,9 @@ type SheetPage = {
 type Change = { field: string; from: string; to: string }
 
 export type SheetReport = {
+  headerRow: number
+  ignoredRows: number
+  stagingAddresses: { host: string; column: string; cells: number }[]
   fieldsChanged: number
   fieldsCleared: number
   rows: number
@@ -114,6 +119,36 @@ const formatCell = (field: Field, value: string, globals: Map<string, string>) =
 
 const sameIds = (a: number[], b: number[]) => [...a].sort().join(',') === [...b].sort().join(',')
 
+const parseSheet = (csv: string) => {
+  const records = parse(csv, { bom: true, relax_column_count: true, relax_quotes: true }) as string[][]
+  const headerIndex = Math.max(
+    0,
+    records
+      .slice(0, HEADER_SEARCH_ROWS)
+      .map((record) => record.includes('id') && record.includes('slug'))
+      .lastIndexOf(true),
+  )
+  const header = records[headerIndex] ?? []
+  const isMainTab = headerIndex > 0
+  if (isMainTab && !header.includes('Status')) throw new Error('This tab has no "Status" column, so the pages to import are unknown')
+  const filled = records
+    .map((record, index) => ({ line: index + 1, row: Object.fromEntries(header.map((name, column) => [name, record[column] ?? ''])) }))
+    .slice(headerIndex + 1)
+    .filter(({ row }) => Object.values(row).some((cell) => cell.trim()))
+  const selected = isMainTab ? filled.filter(({ row }) => row.Status?.trim() === SELECTED_STATUS) : filled
+  return { header, headerRow: headerIndex + 1, rows: selected, ignoredRows: filled.length - selected.length }
+}
+
+const stagingAddressesOf = (rows: Record<string, string>[], columns: string[]) =>
+  columns.flatMap((column) => {
+    const cellsByHost = new Map<string, number>()
+    for (const row of rows) {
+      const hosts = new Set([...(row[column] ?? '').matchAll(STAGING_ADDRESS)].map((match) => match[1]))
+      for (const host of hosts) cellsByHost.set(host, (cellsByHost.get(host) ?? 0) + 1)
+    }
+    return [...cellsByHost].map(([host, cells]) => ({ host, column, cells }))
+  })
+
 const preview = (value: unknown) => {
   const text = typeof value === 'string' ? value : JSON.stringify(value ?? '')
   return text.length > CHANGE_PREVIEW_LENGTH ? `${text.slice(0, CHANGE_PREVIEW_LENGTH)}…` : text
@@ -136,10 +171,7 @@ export const importSheet = async ({
   clearBlank: boolean
 }) => {
   const { payload } = req
-  const rows = parse(csv, { columns: true, bom: true, skip_empty_lines: true, relax_column_count: true, relax_quotes: true }) as Record<
-    string,
-    string
-  >[]
+  const { header, headerRow, rows, ignoredRows } = parseSheet(csv)
 
   const { docs: groups } = await payload.find({
     collection: 'field-groups',
@@ -180,13 +212,19 @@ export const importSheet = async ({
   let nextPageId = Math.max(0, ...pages.map((page) => page.wpId)) + 1
   let nextTermId = Math.max(0, ...terms.map((term) => term.wpId)) + 1
 
-  const columns = Object.keys(rows[0] ?? {}).filter((column) => column.trim())
+  const columns = [...new Set(header)].filter((column) => column.trim())
   const isReserved = (column: string) =>
     PAGE_COLUMNS.includes(column) || SEO_COLUMNS.includes(column) || column in TAXONOMY_COLUMNS
   const isUnsupported = (column: string) => UNSUPPORTED_FIELD_TYPES.includes(fieldsByName.get(column)?.type ?? '')
   const fieldColumns = columns.filter((column) => !isReserved(column) && fieldsByName.has(column) && !isUnsupported(column))
 
   const report: SheetReport = {
+    headerRow,
+    ignoredRows,
+    stagingAddresses: stagingAddressesOf(
+      rows.map(({ row }) => row),
+      [...SEO_COLUMNS, ...fieldColumns],
+    ),
     rows: rows.length,
     fieldsChanged: 0,
     fieldsCleared: 0,
@@ -254,8 +292,7 @@ export const importSheet = async ({
     return `${base}-${suffix}`
   }
 
-  for (const [index, row] of rows.entries()) {
-    const line = index + HEADER_LINES + 1
+  for (const { line, row } of rows) {
     const skip = (reason: string) => report.skipped.push({ row: line, reason })
     const idCell = row.id?.trim() ?? ''
     const title = row.title?.trim() ?? ''
