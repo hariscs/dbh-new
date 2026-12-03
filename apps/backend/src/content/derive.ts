@@ -1,7 +1,7 @@
 import type { CollectionBeforeChangeHook } from 'payload'
 
 import type { Interlinking } from '../builder-api/interlinking'
-import { renderTitle } from '../import/wp-text'
+import { renderTitle, resolveAcfRefs } from '../import/wp-text'
 
 const LINK_ORIGIN = 'https://cms.districtbehavioralhealth.com'
 const GEO_LEVELS = ['national', 'state', 'county', 'city', 'region']
@@ -133,7 +133,7 @@ export const derivePage: CollectionBeforeChangeHook = async ({ data, originalDoc
     ]),
   ]
   const geoLevel = geoLevelOf(fields.geo_type ?? '', deepestGeo, allTerms)
-  const h1 = (fields.h1 ?? '').replaceAll('[acf field=geo]', fields.geo ?? '')
+  const h1 = resolveAcfRefs(fields.h1 ?? '', fields)
   const title = String(page.title ?? '')
 
   const interlinking: Interlinking = {

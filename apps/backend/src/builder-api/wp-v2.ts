@@ -1,6 +1,6 @@
 import type { Payload, Where } from 'payload'
 
-import { renderTitle } from '../import/wp-text'
+import { renderTitle, resolveAcfRefs } from '../import/wp-text'
 import type { Interlinking } from './interlinking'
 
 const POST_TYPE_BY_REST_BASE: Record<string, string> = {
@@ -68,7 +68,10 @@ export const findWpV2 = async (payload: Payload, restBase: string, params: URLSe
       pagination: false,
       select: { wpId: true, fields: true },
     })
-    for (const doc of withFields) h1ByWpId.set(doc.wpId, (doc.fields as Record<string, string>).h1 ?? '')
+    for (const doc of withFields) {
+      const fields = (doc.fields ?? {}) as Record<string, string>
+      h1ByWpId.set(doc.wpId, resolveAcfRefs(fields.h1 ?? '', fields))
+    }
   }
 
   const body = slice.map((doc) => ({

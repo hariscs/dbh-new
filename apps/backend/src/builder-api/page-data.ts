@@ -2,6 +2,8 @@ import type { Payload, Where } from 'payload'
 
 import type { Page } from '@/payload-types'
 
+import { resolveAcfRefs } from '../import/wp-text'
+
 type PageDataQuery = {
   id?: number
   path?: string
@@ -51,6 +53,7 @@ export const findPageData = async (payload: Payload, query: PageDataQuery) => {
   const page: Page | undefined = await resolvePage(payload, query)
   if (!page) return undefined
 
+  const fields = (page.fields ?? {}) as Record<string, unknown>
   return {
     apiVersion: '1',
     id: page.wpId,
@@ -58,7 +61,9 @@ export const findPageData = async (payload: Payload, query: PageDataQuery) => {
     templates: page.templates,
     templateVersion: null,
     slug: page.slug,
-    fields: page.fields,
+    fields: Object.fromEntries(
+      Object.entries(fields).map(([key, value]) => [key, typeof value === 'string' ? resolveAcfRefs(value, fields) : value]),
+    ),
     present: query.present ? page.present : [],
     seo: page.seo,
     meta: page.meta,

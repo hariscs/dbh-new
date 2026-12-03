@@ -113,12 +113,24 @@ const SHORTCODE = /\[(acf|nav_glbl_var)\b([^\]]*)\]/g
 
 const shortcodeUnautop = (html: string) => html.replace(/<p>\s*(\[(?:acf|nav_glbl_var)\b[^\]]*\])\s*<\/p>/g, '$1')
 
-// [acf] renders empty through the REST API (no global post); [nav_glbl_var] is the Nav Global Variables plugin.
+// [acf] is kept and filled from the page's own fields when served (resolveAcfRefs); [nav_glbl_var] is the Nav Global Variables plugin.
 const doShortcode = (html: string, globals: Map<string, string>) =>
-  html.replace(SHORTCODE, (_, tag: string, attributes: string) => {
-    if (tag === 'acf') return ''
+  html.replace(SHORTCODE, (match, tag: string, attributes: string) => {
+    if (tag === 'acf') return match
     const name = /name\s*=\s*["']?([^"'\s\]]+)/.exec(attributes)?.[1] ?? ''
     return globals.get(name) ?? ''
+  })
+
+const ACF_TAG = /\[acf\s+([^\][<>]*)\]/gi
+const ACF_FIELD_NAME = /(?:^|\s)field\s*=\s*["'‘’“”]?([^"'‘’“”\s\]]+)/i
+const MAX_ACF_DEPTH = 3
+
+export const resolveAcfRefs = (text: string, fields: Record<string, unknown>, depth = 0): string =>
+  text.replace(ACF_TAG, (_, attributes: string) => {
+    const value = fields[ACF_FIELD_NAME.exec(attributes)?.[1] ?? '']
+    return depth < MAX_ACF_DEPTH && typeof value === 'string' && value !== 'false'
+      ? resolveAcfRefs(value, fields, depth + 1)
+      : ''
   })
 
 // ACF's acf_the_content filter chain for wysiwyg fields, in WordPress priority order.
