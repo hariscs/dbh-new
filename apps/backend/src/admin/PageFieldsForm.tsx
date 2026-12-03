@@ -24,6 +24,7 @@ type Rule = { param: string; operator: string; value: string }
 type Group = { id: number; title: string; fields: GroupField[]; location?: Rule[][] }
 type Author = { wpId: number; title: string }
 type MediaDoc = { filename: string; alt: string }
+type WpImage = { title: string; url: string; alt: string }
 type Fields = Record<string, string>
 
 const OTHER_GROUP = 'Other'
@@ -58,6 +59,7 @@ export const PageFieldsForm: JSONFieldClientComponent = (props) => {
   const [showEmpty, setShowEmpty] = useState(true)
   const [rawJson, setRawJson] = useState(false)
   const [media, setMedia] = useState<MediaDoc[]>([])
+  const [wpImages, setWpImages] = useState<WpImage[]>([])
   const [uploading, setUploading] = useState('')
 
   useEffect(() => {
@@ -78,6 +80,11 @@ export const PageFieldsForm: JSONFieldClientComponent = (props) => {
     })
       .then((response) => response.json())
       .then(({ docs }: { docs: MediaDoc[] }) => setMedia(docs))
+    fetch('/api/wp-images?depth=0&pagination=false&sort=title&select[title]=true&select[url]=true&select[alt]=true', {
+      credentials: 'include',
+    })
+      .then((response) => response.json())
+      .then(({ docs }: { docs: WpImage[] }) => setWpImages(docs))
     fetch(
       '/api/pages?depth=0&pagination=false&sort=path&where[status][equals]=publish&select[title]=true&select[path]=true&select[isFrontPage]=true',
       { credentials: 'include' },
@@ -125,6 +132,16 @@ export const PageFieldsForm: JSONFieldClientComponent = (props) => {
     .filter((section) => section.fields.length)
 
   const change = (name: string, next: string) => setValue({ ...fields, [name]: next })
+
+  const libraryImages = [
+    ...media.map((item) => ({ label: `${item.filename} (${item.alt})`, url: mediaUrl(item.filename), alt: item.alt })),
+    ...wpImages.map((item) => ({ label: `${item.title} (WordPress)`, url: item.url, alt: item.alt })),
+  ]
+
+  const chooseImage = (name: string, url: string) => {
+    const alt = libraryImages.find((item) => item.url === url)?.alt
+    setValue({ ...fields, [name]: url, ...(alt && !fields[`${name}___alt`] ? { [`${name}___alt`]: alt } : {}) })
+  }
 
   const upload = async (name: string, file: File) => {
     setUploading(name)
@@ -174,7 +191,7 @@ export const PageFieldsForm: JSONFieldClientComponent = (props) => {
             readOnly={readOnly}
             value={isEmpty(current) ? '' : current}
           />
-          {!isEmpty(current) && <img alt="" src={current} style={{ maxHeight: 120, marginBottom: 8 }} />}
+          {!isEmpty(current) && <img alt={fields[`${field.name}___alt`] || field.label} src={current} style={{ maxHeight: 120, marginBottom: 8 }} />}
           {!readOnly && (
             <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 12 }}>
               <label className="btn btn--style-secondary btn--size-small" style={{ margin: 0, cursor: 'pointer' }}>
@@ -192,10 +209,10 @@ export const PageFieldsForm: JSONFieldClientComponent = (props) => {
               <div style={{ flex: 1 }}>
                 <SelectInput
                   name={`${fieldPath}.library`}
-                  onChange={(option) => !Array.isArray(option) && option && change(field.name, String(option.value))}
-                  options={media.map((item) => ({ label: `${item.filename} (${item.alt})`, value: mediaUrl(item.filename) }))}
+                  onChange={(option) => !Array.isArray(option) && option && chooseImage(field.name, String(option.value))}
+                  options={libraryImages.map((item) => ({ label: item.label, value: item.url }))}
                   path={`${fieldPath}.library`}
-                  placeholder="Or choose from Media"
+                  placeholder="Or choose from Media or WordPress images"
                   value=""
                 />
               </div>
