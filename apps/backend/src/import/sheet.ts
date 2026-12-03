@@ -20,6 +20,8 @@ const UNSUPPORTED_FIELD_TYPES = ['gallery', 'repeater', 'relationship', 'post_ob
 const DEFAULT_ROBOTS = 'index, follow'
 const DEFAULT_DATE_FORMAT = 'd/m/Y'
 const HEADER_LINES = 1
+const CHANGE_PREVIEW_LENGTH = 160
+const CLEARED_VALUES = ['', 'false']
 
 type Field = { name: string; type?: string; returnFormat?: string; newLines?: string; displayFormat?: string }
 type Term = { wpId: number; taxonomy: string; slug: string; name: string; parent: number }
@@ -42,10 +44,14 @@ type SheetPage = {
   fieldTaxonomies: string[]
 }
 
+type Change = { field: string; from: string; to: string }
+
 export type SheetReport = {
+  fieldsChanged: number
+  fieldsCleared: number
   rows: number
   created: { row: number; id: number; path: string; presentFrom: number | null }[]
-  updated: { row: number; id: number; path: string }[]
+  updated: { row: number; id: number; path: string; changes: Change[] }[]
   skipped: { row: number; reason: string }[]
   unknownColumns: string[]
   unsupportedColumns: string[]
@@ -105,7 +111,27 @@ const formatCell = (field: Field, value: string, globals: Map<string, string>) =
 
 const sameIds = (a: number[], b: number[]) => [...a].sort().join(',') === [...b].sort().join(',')
 
-export const importSheet = async ({ req, csv, dryRun }: { req: PayloadRequest; csv: string; dryRun: boolean }) => {
+const preview = (value: unknown) => {
+  const text = typeof value === 'string' ? value : JSON.stringify(value ?? '')
+  return text.length > CHANGE_PREVIEW_LENGTH ? `${text.slice(0, CHANGE_PREVIEW_LENGTH)}…` : text
+}
+
+const changesOf = (before: Record<string, unknown>, after: Record<string, unknown>, prefix = ''): Change[] =>
+  Object.keys(after)
+    .filter((key) => JSON.stringify(before[key] ?? '') !== JSON.stringify(after[key] ?? ''))
+    .map((key) => ({ field: `${prefix}${key}`, from: preview(before[key]), to: preview(after[key]) }))
+
+export const importSheet = async ({
+  req,
+  csv,
+  dryRun,
+  clearBlank,
+}: {
+  req: PayloadRequest
+  csv: string
+  dryRun: boolean
+  clearBlank: boolean
+}) => {
   const { payload } = req
   const rows = parse(csv, { columns: true, bom: true, skip_empty_lines: true, relax_column_count: true, relax_quotes: true }) as Record<
     string,
@@ -159,6 +185,8 @@ export const importSheet = async ({ req, csv, dryRun }: { req: PayloadRequest; c
 
   const report: SheetReport = {
     rows: rows.length,
+    fieldsChanged: 0,
+    fieldsCleared: 0,
     created: [],
     updated: [],
     skipped: [],
@@ -267,7 +295,9 @@ export const importSheet = async ({ req, csv, dryRun }: { req: PayloadRequest; c
     const pageTitle = title || existing?.title || slug
 
     const fields: Fields = { ...existing?.fields }
+    const keepsCurrent = (cell: string | undefined) => Boolean(existing) && !clearBlank && !cell?.trim()
     for (const column of fieldColumns) {
+      if (keepsCurrent(row[column])) continue
       const value = formatCell(fieldsByName.get(column) as Field, row[column] ?? '', globals)
       if (fieldsByName.get(column)?.type === 'image' && fields[column] !== value) delete fields[`${column}___alt`]
       fields[column] = value
@@ -280,11 +310,11 @@ export const importSheet = async ({ req, csv, dryRun }: { req: PayloadRequest; c
     }
 
     const seo: Fields = { ...existing?.seo }
-    if ('rank_math_title' in row || !existing) {
+    if (('rank_math_title' in row && !keepsCurrent(row.rank_math_title)) || !existing) {
       seo.title = seoTitleOf(row.rank_math_title?.trim() || wptexturize(pageTitle))
     }
-    if ('rank_math_description' in row || !existing) seo.description = decodeEntities(row.rank_math_description ?? '')
-    if ('rank_math_robots' in row || !existing) seo.robots = robotsOf(row.rank_math_robots ?? '')
+    if (('rank_math_description' in row && !keepsCurrent(row.rank_math_description)) || !existing) seo.description = decodeEntities(row.rank_math_description ?? '')
+    if (('rank_math_robots' in row && !keepsCurrent(row.rank_math_robots)) || !existing) seo.robots = robotsOf(row.rank_math_robots ?? '')
 
     if (!dryRun) {
       for (const term of pendingTerms.splice(0)) {
@@ -295,6 +325,14 @@ export const importSheet = async ({ req, csv, dryRun }: { req: PayloadRequest; c
     const data = { title: pageTitle, slug, parentWpId, fields, termIds, seo }
 
     if (existing) {
+      const changes = [
+        ...changesOf({ title: existing.title, slug: existing.slug, parent: existing.parentWpId }, { title: pageTitle, slug, parent: parentWpId }),
+        ...changesOf(existing.fields, fields),
+        ...changesOf(existing.seo, seo, 'seo.'),
+        ...changesOf(existing.termIds, termIds, 'terms.'),
+      ]
+      report.fieldsChanged += changes.length
+      report.fieldsCleared += changes.filter((change) => CLEARED_VALUES.includes(change.to)).length
       if (!dryRun) {
         await payload.update({
           collection: 'pages',
@@ -306,7 +344,7 @@ export const importSheet = async ({ req, csv, dryRun }: { req: PayloadRequest; c
         })
       }
       Object.assign(existing, data, { path, templateIds: termIds.template ?? existing.templateIds })
-      report.updated.push({ row: line, id: existing.wpId, path })
+      report.updated.push({ row: line, id: existing.wpId, path, changes })
       continue
     }
 
