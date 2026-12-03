@@ -1,7 +1,7 @@
 import "./page.css";
 import type { Metadata } from "next";
 import PpcMetaChatStandard from "@/components/pages/PpcMetaChatStandard";
-import { fetchPageData } from "@/lib/wordpress";
+import { fetchPageData, socialImage } from "@/lib/wordpress";
 import Header from "@/components/Header";
 
 export const revalidate = 60;
@@ -13,6 +13,7 @@ export async function generateMetadata(): Promise<import("next").Metadata> {
     description: data?.seo.description || "Personalized Treatment",
     ...(data?.seo.canonical ? { alternates: { canonical: data.seo.canonical } } : {}),
     ...(data?.seo.robots ? { robots: data.seo.robots } : {}),
+    ...socialImage(data?.seo.ogImage),
   };
 }
 

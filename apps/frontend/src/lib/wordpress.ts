@@ -10,9 +10,17 @@ type BuilderPageData = {
   templateVersion: number | null;
   slug: string;
   fields: Record<string, string>;
-  seo: { title: string; description: string; canonical: string; robots: string };
+  seo: { title: string; description: string; canonical: string; robots: string; ogImage?: string };
   meta: { slug: string; parent: string; updatedAt: string; createdAt: string };
 };
+
+export const socialImage = (url?: string) =>
+  url
+    ? {
+        openGraph: { type: "website" as const, siteName: "District Behavioral Health", locale: "en_US", images: [url] },
+        twitter: { card: "summary_large_image" as const, images: [url] },
+      }
+    : {};
 
 const toApexCanonical = (canonical: string) => {
   if (!canonical) return canonical;

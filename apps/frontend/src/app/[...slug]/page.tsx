@@ -7,7 +7,7 @@ import "../location-served/usa/[[...slug]]/cro2.css";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import LocationServedByTemplate from "@/components/templates/LocationServedByTemplate";
-import { fetchPageData, fetchInterlinking } from "@/lib/wordpress";
+import { fetchPageData, fetchInterlinking, socialImage } from "@/lib/wordpress";
 import Header from "@/components/Header";
 
 export const revalidate = 60;
@@ -89,6 +89,7 @@ export async function generateMetadata({
     description: data.seo.description || undefined,
     ...(data.seo.canonical ? { alternates: { canonical: data.seo.canonical } } : {}),
     ...(data.seo.robots ? { robots: data.seo.robots } : {}),
+    ...socialImage(data.seo.ogImage),
   };
 }
 

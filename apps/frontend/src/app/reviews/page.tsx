@@ -3,7 +3,7 @@
 import "../blogs/page.css";
 import type { Metadata } from "next";
 import Reviews from "@/components/pages/Reviews";
-import { fetchPageData } from "@/lib/wordpress";
+import { fetchPageData, socialImage } from "@/lib/wordpress";
 import Header from "@/components/Header";
 
 export const revalidate = 60;
@@ -21,6 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: data?.seo.description || "",
     ...(data?.seo.canonical ? { alternates: { canonical: data.seo.canonical } } : {}),
     ...(data?.seo.robots ? { robots: data.seo.robots } : {}),
+    ...socialImage(data?.seo.ogImage),
   };
 }
 

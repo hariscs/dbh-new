@@ -2,7 +2,7 @@ import "./page.css";
 import type { Metadata } from "next";
 import PrivacyPolicy from "@/components/pages/PrivacyPolicy";
 import Header from "@/components/Header";
-import { fetchPageData } from "@/lib/wordpress";
+import { fetchPageData, socialImage } from "@/lib/wordpress";
 
 export const revalidate = 60;
 
@@ -16,6 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: data?.seo.description || "The terms and conditions that govern your use of the District Behavioral Health website and services.",
     ...(data?.seo.canonical ? { alternates: { canonical: data.seo.canonical } } : {}),
     ...(data?.seo.robots ? { robots: data.seo.robots } : {}),
+    ...socialImage(data?.seo.ogImage),
   };
 }
 

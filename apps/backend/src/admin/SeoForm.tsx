@@ -4,7 +4,7 @@ import { SelectInput, TextareaInput, TextInput, useField } from '@payloadcms/ui'
 import type { JSONFieldClientComponent } from 'payload'
 import type { ChangeEvent } from 'react'
 
-type Seo = { title?: string; description?: string; canonical?: string; robots?: string }
+type Seo = { title?: string; description?: string; canonical?: string; robots?: string; ogImage?: string }
 
 const ROBOTS_OPTIONS = ['index, follow', 'index', 'noindex', 'noindex, follow', 'noindex, nofollow']
 
@@ -50,6 +50,15 @@ export const SeoForm: JSONFieldClientComponent = ({ path, readOnly }) => {
         readOnly={readOnly}
         value={robots}
       />
+      <TextInput
+        description="Shown when the page is shared on Facebook, LinkedIn or X (1200×630 works best). Paste an image URL from WordPress Images or Media. Empty = the default site card"
+        label="Social image URL"
+        onChange={(event: ChangeEvent<HTMLInputElement>) => change('ogImage', event.target.value)}
+        path={`${path}.ogImage`}
+        readOnly={readOnly}
+        value={seo.ogImage ?? ''}
+      />
+      {seo.ogImage && <img alt="Social share preview" src={seo.ogImage} style={{ maxHeight: 120, marginBottom: 8 }} />}
     </div>
   )
 }
