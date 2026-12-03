@@ -277,60 +277,49 @@ if (imageIds.size) {
   }
 }
 
-const galleryIds = new Set<number>(Object.values(FALLBACK_VALUES).flat())
-for (const meta of metaByPost.values()) {
-  for (const [key, reference] of meta) {
-    if (!key.startsWith('_') || acfFields.get(reference)?.type !== 'gallery') continue
-    const ids = maybeUnserialize(meta.get(key.slice(1)) ?? null)
-    for (const id of ids && typeof ids === 'object' ? Object.values(ids) : []) galleryIds.add(Number(id))
+const wpImages = new Map<number, GalleryImage>()
+for (const row of await query<{ ID: number; post_title: string; post_excerpt: string }>(
+  `select ID, post_title, post_excerpt from wp_posts where post_type = 'attachment' and post_mime_type like 'image/%'`,
+)) {
+  wpImages.set(row.ID, {
+    id: row.ID,
+    url: '',
+    alt: '',
+    title: row.post_title,
+    caption: row.post_excerpt,
+    width: null,
+    height: null,
+    sizes: { thumbnail: '', medium: '', large: '', full: '' },
+  })
+}
+for (const row of await query<{ post_id: number; meta_key: string; meta_value: string }>(
+  `select post_id, meta_key, meta_value from wp_postmeta
+   where post_id in (?) and meta_key in ('_wp_attached_file', '_wp_attachment_image_alt', '_wp_attachment_metadata')`,
+  [[...wpImages.keys()]],
+)) {
+  const image = wpImages.get(row.post_id) as GalleryImage
+  if (row.meta_key === '_wp_attached_file') image.url = `${home}/wp-content/uploads/${row.meta_value}`
+  if (row.meta_key === '_wp_attachment_image_alt') image.alt = row.meta_value
+  if (row.meta_key !== '_wp_attachment_metadata') continue
+  const metadata = (maybeUnserialize(row.meta_value) ?? {}) as {
+    width?: number
+    height?: number
+    sizes?: Record<string, { file?: string }>
+  }
+  image.width = metadata.width ?? null
+  image.height = metadata.height ?? null
+  image.sizes = {
+    ...image.sizes,
+    ...Object.fromEntries((['thumbnail', 'medium', 'large'] as const).map((size) => [size, metadata.sizes?.[size]?.file ?? ''])),
   }
 }
-const galleryImages = new Map<number, GalleryImage>()
-if (galleryIds.size) {
-  for (const row of await query<{ ID: number; post_title: string; post_excerpt: string }>(
-    `select ID, post_title, post_excerpt from wp_posts where post_type = 'attachment' and ID in (?)`,
-    [[...galleryIds]],
-  )) {
-    galleryImages.set(row.ID, {
-      id: row.ID,
-      url: '',
-      alt: '',
-      title: row.post_title,
-      caption: row.post_excerpt,
-      width: null,
-      height: null,
-      sizes: { thumbnail: '', medium: '', large: '', full: '' },
-    })
-  }
-  for (const row of await query<{ post_id: number; meta_key: string; meta_value: string }>(
-    `select post_id, meta_key, meta_value from wp_postmeta
-     where post_id in (?) and meta_key in ('_wp_attached_file', '_wp_attachment_image_alt', '_wp_attachment_metadata')`,
-    [[...galleryImages.keys()]],
-  )) {
-    const image = galleryImages.get(row.post_id) as GalleryImage
-    if (row.meta_key === '_wp_attached_file') image.url = `${home}/wp-content/uploads/${row.meta_value}`
-    if (row.meta_key === '_wp_attachment_image_alt') image.alt = row.meta_value
-    if (row.meta_key !== '_wp_attachment_metadata') continue
-    const metadata = (maybeUnserialize(row.meta_value) ?? {}) as {
-      width?: number
-      height?: number
-      sizes?: Record<string, { file?: string }>
-    }
-    image.width = metadata.width ?? null
-    image.height = metadata.height ?? null
-    image.sizes = {
-      ...image.sizes,
-      ...Object.fromEntries((['thumbnail', 'medium', 'large'] as const).map((size) => [size, metadata.sizes?.[size]?.file ?? ''])),
-    }
-  }
-  for (const image of galleryImages.values()) {
-    const folder = image.url.replace(/[^/]*$/, '')
-    image.sizes = {
-      thumbnail: image.sizes.thumbnail ? `${folder}${image.sizes.thumbnail}` : image.url,
-      medium: image.sizes.medium ? `${folder}${image.sizes.medium}` : image.url,
-      large: image.sizes.large ? `${folder}${image.sizes.large}` : image.url,
-      full: image.url,
-    }
+for (const image of wpImages.values()) {
+  const folder = image.url.replace(/[^/]*$/, '')
+  image.sizes = {
+    thumbnail: image.sizes.thumbnail ? `${folder}${image.sizes.thumbnail}` : image.url,
+    medium: image.sizes.medium ? `${folder}${image.sizes.medium}` : image.url,
+    large: image.sizes.large ? `${folder}${image.sizes.large}` : image.url,
+    full: image.url,
   }
 }
 
@@ -387,7 +376,7 @@ const formatAcfValue = (field: AcfField, raw: string): unknown => {
     case 'gallery': {
       if (isEmpty(value)) return false
       const ids = value && typeof value === 'object' ? Object.values(value) : [value]
-      const images = ids.map((id) => galleryImages.get(Number(id))).filter((image) => !!image?.url)
+      const images = ids.map((id) => wpImages.get(Number(id))).filter((image) => !!image?.url)
       return images.length ? images : false
     }
     case 'relationship':
@@ -459,7 +448,7 @@ const buildFields = (post: Post) => {
 
     const fallback = FALLBACK_VALUES[key]
     const value = fallback && isEmpty(maybeUnserialize(raw))
-      ? fallback.map((id) => galleryImages.get(id)).filter((image) => !!image?.url)
+      ? fallback.map((id) => wpImages.get(id)).filter((image) => !!image?.url)
       : formatAcfValue(field, raw)
     addValue(fields, key, value)
   }
@@ -594,6 +583,40 @@ for (const post of [...published, ...draftPages]) {
     created++
   }
 }
+
+const { docs: existingImages } = await payload.find({ collection: 'wp-images', depth: 0, pagination: false })
+const existingImageByWpId = new Map(existingImages.map((doc) => [doc.wpId, doc]))
+let imagesChanged = 0
+for (const image of wpImages.values()) {
+  if (!image.url) continue
+  const data = {
+    wpId: image.id,
+    title: decodeEntities(image.title),
+    url: image.url,
+    alt: image.alt,
+    caption: image.caption,
+    width: image.width,
+    height: image.height,
+    sizes: image.sizes,
+  }
+  const existing = existingImageByWpId.get(image.id)
+  existingImageByWpId.delete(image.id)
+  if (!existing) {
+    await payload.create({ collection: 'wp-images', data })
+    imagesChanged++
+    continue
+  }
+  const { sizes, ...scalars } = data
+  const existingSizes = (existing.sizes ?? {}) as Record<string, string>
+  const same =
+    (Object.keys(scalars) as (keyof typeof scalars)[]).every((key) => (existing[key] ?? null) === (scalars[key] ?? null)) &&
+    (Object.keys(sizes) as (keyof typeof sizes)[]).every((key) => existingSizes[key] === sizes[key])
+  if (same) continue
+  await payload.update({ collection: 'wp-images', id: existing.id, data })
+  imagesChanged++
+}
+for (const gone of existingImageByWpId.values()) await payload.delete({ collection: 'wp-images', id: gone.id })
+console.info(`wordpress images: ${wpImages.size} in WordPress, ${imagesChanged} added or changed, ${existingImageByWpId.size} removed`)
 
 console.info(
   `imported ${published.length} posts + ${draftPages.length} draft pages: ${created} created, ${updated} updated`,

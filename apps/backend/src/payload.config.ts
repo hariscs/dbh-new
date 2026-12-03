@@ -8,6 +8,7 @@ import sharp from 'sharp'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
+import { WpImages } from './collections/WpImages'
 import { Pages } from './collections/Pages'
 import { Terms } from './collections/Terms'
 import { FieldGroups } from './collections/FieldGroups'
@@ -52,7 +53,7 @@ export default buildConfig({
       beforeDashboard: ['/admin/Dashboard#Dashboard'],
     },
   },
-  collections: [Pages, Media, Terms, GlobalVariables, Menus, SheetImports, FieldGroups, InterlinkingRules, Redirects, Users, Roles, ActivityLog],
+  collections: [Pages, Media, WpImages, Terms, GlobalVariables, Menus, SheetImports, FieldGroups, InterlinkingRules, Redirects, Users, Roles, ActivityLog],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

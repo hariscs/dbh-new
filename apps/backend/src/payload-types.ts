@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     pages: Page;
     media: Media;
+    'wp-images': WpImage;
     terms: Term;
     'global-variables': GlobalVariable;
     menus: Menu;
@@ -88,6 +89,7 @@ export interface Config {
   collectionsSelect: {
     pages: PagesSelect<false> | PagesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    'wp-images': WpImagesSelect<false> | WpImagesSelect<true>;
     terms: TermsSelect<false> | TermsSelect<true>;
     'global-variables': GlobalVariablesSelect<false> | GlobalVariablesSelect<true>;
     menus: MenusSelect<false> | MenusSelect<true>;
@@ -351,6 +353,33 @@ export interface Media {
   focalY?: number | null;
 }
 /**
+ * Images from the WordPress media library, filled by the WordPress import. Pick them in image and gallery fields
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wp-images".
+ */
+export interface WpImage {
+  id: number;
+  wpId: number;
+  title?: string | null;
+  url: string;
+  alt?: string | null;
+  caption?: string | null;
+  width?: number | null;
+  height?: number | null;
+  sizes?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "terms".
  */
@@ -590,6 +619,10 @@ export interface PayloadLockedDocument {
         value: number | Media;
       } | null)
     | ({
+        relationTo: 'wp-images';
+        value: number | WpImage;
+      } | null)
+    | ({
         relationTo: 'terms';
         value: number | Term;
       } | null)
@@ -718,6 +751,22 @@ export interface MediaSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wp-images_select".
+ */
+export interface WpImagesSelect<T extends boolean = true> {
+  wpId?: T;
+  title?: T;
+  url?: T;
+  alt?: T;
+  caption?: T;
+  width?: T;
+  height?: T;
+  sizes?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

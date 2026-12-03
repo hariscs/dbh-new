@@ -10,6 +10,7 @@ import * as migration_20261125_140000_add_footer_menu from './20261125_140000_ad
 import * as migration_20261125_150000_fix_seo_site_name from './20261125_150000_fix_seo_site_name';
 import * as migration_20261125_160000_refresh_meta_stats from './20261125_160000_refresh_meta_stats';
 import * as migration_20261203_130616_sheet_import_clear_blank from './20261203_130616_sheet_import_clear_blank';
+import * as migration_20261203_191716_wp_images from './20261203_191716_wp_images';
 
 export const migrations = [
   {
@@ -70,6 +71,11 @@ export const migrations = [
   {
     up: migration_20261203_130616_sheet_import_clear_blank.up,
     down: migration_20261203_130616_sheet_import_clear_blank.down,
-    name: '20261203_130616_sheet_import_clear_blank'
+    name: '20261203_130616_sheet_import_clear_blank',
+  },
+  {
+    up: migration_20261203_191716_wp_images.up,
+    down: migration_20261203_191716_wp_images.down,
+    name: '20261203_191716_wp_images'
   },
 ];
