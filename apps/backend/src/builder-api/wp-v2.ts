@@ -42,7 +42,7 @@ export const findWpV2 = async (payload: Payload, restBase: string, params: URLSe
     sort: ['-postDate', '-wpId'],
     depth: 0,
     pagination: false,
-    select: { wpId: true, title: true, templates: true, meta: true, interlinking: true },
+    select: { wpId: true, title: true, templates: true, meta: true, interlinking: true, seo: true },
   })
 
   const matching = docs.filter((doc) => !templateIds.length || hasAnyTemplate(doc.templates, templateIds))
@@ -81,6 +81,7 @@ export const findWpV2 = async (payload: Payload, restBase: string, params: URLSe
       modified_gmt: String((doc.meta as Record<string, string>).updatedAt).slice(0, 19),
     }),
     ...(wanted.includes('title') && { title: { rendered: renderTitle(doc.title) } }),
+    ...(wanted.includes('robots') && { robots: (doc.seo as Record<string, string> | null)?.robots ?? '' }),
     ...(wanted.includes('acf.h1') && { acf: { h1: h1ByWpId.get(doc.wpId) ?? '' } }),
   }))
 

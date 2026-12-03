@@ -90,17 +90,17 @@ export async function fetchAllPageLinks(): Promise<PageLink[] | null> {
     for (const base of SITEMAP_REST_BASES) {
       for (let page = 1; page <= 10; page++) {
         const res = await fetch(
-          `${WORDPRESS_URL}/wp-json/wp/v2/${base}?per_page=100&page=${page}&_fields=link,modified_gmt`,
+          `${WORDPRESS_URL}/wp-json/wp/v2/${base}?per_page=100&page=${page}&_fields=link,modified_gmt,robots`,
           { next: { revalidate: 3600 }, signal: AbortSignal.timeout(30000) }
         );
         if (!res.ok) {
           if (res.status === 400 && page > 1) break;
           return null;
         }
-        const batch = (await res.json()) as Array<{ link?: string; modified_gmt?: string }>;
+        const batch = (await res.json()) as Array<{ link?: string; modified_gmt?: string; robots?: string }>;
         if (!Array.isArray(batch)) return null;
         for (const p of batch) {
-          if (!p?.link) continue;
+          if (!p?.link || p.robots?.includes("noindex")) continue;
           links.push({
             path: toRelative(p.link),
             updatedAt: p.modified_gmt ? `${p.modified_gmt}Z` : "",
