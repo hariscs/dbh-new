@@ -9,6 +9,9 @@ import config from '../payload.config'
 import { decodeEntities, formatDate, formatWysiwyg, wpautop, wptexturize } from './wp-text'
 
 const PRESENT_CACHE = path.resolve(process.cwd(), '.cache/present.json')
+const IMPORT_EDITOR = 'WordPress import'
+const OPTIONS = ['keep-edits']
+const USAGE = 'Usage: pnpm import:wp [keep-edits]'
 const PRESENT_CONCURRENCY = 2
 const MENU_CACHE = path.resolve(process.cwd(), '.cache/menu.json')
 const MENU_LOCATION = 'primary'
@@ -39,6 +42,14 @@ type Post = {
   post_status: string
 }
 type Term = { taxonomy: string; term_id: number; name: string; slug: string }
+
+const cliOptions = process.argv.slice(2).map(String)
+if (cliOptions.some((option) => !OPTIONS.includes(option))) {
+  console.error(USAGE)
+  process.exit(1)
+}
+const keepEdits = cliOptions.includes('keep-edits')
+if (keepEdits) console.info('keep-edits: pages edited in the admin, existing terms, field groups, globals, rules and menu stay as they are')
 
 const databaseUrl = process.env.WP_DATABASE_URL
 if (!databaseUrl) throw new Error('WP_DATABASE_URL is not set')
@@ -185,6 +196,7 @@ const published = (
 ).map((row) => postsById.get(row.ID) as Post)
 const publishedIds = published.map((post) => post.ID)
 const draftPages = allPosts.filter((post) => post.post_type === 'page' && post.post_status === 'draft' && post.post_name)
+const importedIds = [...publishedIds, ...draftPages.map((post) => post.ID)]
 
 const hierarchicalName = (post: Post) => {
   const names = [post.post_name]
@@ -213,7 +225,7 @@ const pathOf = (post: Post) => {
 const metaByPost = new Map<number, Map<string, string>>()
 for (const row of await query<{ post_id: number; meta_key: string; meta_value: string }>(
   `select post_id, meta_key, meta_value from wp_postmeta where post_id in (?) order by meta_id`,
-  [publishedIds],
+  [importedIds],
 )) {
   if (SKIPPED_META_PREFIXES.some((prefix) => row.meta_key.startsWith(prefix))) continue
   const meta = metaByPost.get(row.post_id) ?? new Map<string, string>()
@@ -268,7 +280,7 @@ for (const row of await query<Term & { object_id: number }>(
    join wp_terms t on t.term_id = tt.term_id
    where tr.object_id in (?) and tt.taxonomy not in (?)
    order by t.name`,
-  [publishedIds, INTERNAL_TAXONOMIES],
+  [importedIds, INTERNAL_TAXONOMIES],
 )) {
   const terms = termsByPost.get(row.object_id) ?? []
   terms.push(row)
@@ -425,6 +437,7 @@ const allTerms = await query<{ term_id: number; taxonomy: string; slug: string; 
 for (const term of allTerms) {
   const data = { wpId: term.term_id, taxonomy: term.taxonomy, slug: term.slug, name: term.name, parent: term.parent }
   const { docs } = await payload.find({ collection: 'terms', where: { wpId: { equals: term.term_id } }, limit: 1 })
+  if (docs[0] && keepEdits) continue
   if (docs[0]) await payload.update({ collection: 'terms', id: docs[0].id, data })
   else await payload.create({ collection: 'terms', data })
 }
@@ -432,6 +445,7 @@ console.info(`imported ${allTerms.length} terms`)
 
 let created = 0
 let updated = 0
+const keptEdits: string[] = []
 
 for (const post of [...published, ...draftPages]) {
   const data = {
@@ -455,6 +469,10 @@ for (const post of [...published, ...draftPages]) {
   }
 
   const { docs } = await payload.find({ collection: 'pages', where: { wpId: { equals: post.ID } }, limit: 1 })
+  if (docs[0] && keepEdits && docs[0].lastEditedBy !== IMPORT_EDITOR) {
+    keptEdits.push(`${post.ID} ${docs[0].path} (${docs[0].lastEditedBy})`)
+    continue
+  }
   if (docs[0]) {
     await payload.update({ collection: 'pages', id: docs[0].id, data, context: { import: true } })
     updated++
@@ -467,6 +485,11 @@ for (const post of [...published, ...draftPages]) {
 console.info(
   `imported ${published.length} posts + ${draftPages.length} draft pages: ${created} created, ${updated} updated`,
 )
+if (keepEdits) {
+  console.info(`kept ${keptEdits.length} pages edited in the admin:\n${keptEdits.join('\n')}`)
+  await db.end()
+  process.exit(0)
+}
 
 for (const [position, group] of fieldGroups.entries()) {
   const data = {
