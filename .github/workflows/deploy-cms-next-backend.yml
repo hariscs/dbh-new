@@ -1,0 +1,58 @@
+name: Deploy backend to cms-next
+
+on:
+  push:
+    branches: [feat/backend]
+    paths:
+      - 'apps/backend/**'
+      - 'deploy/cms-next/**'
+  workflow_dispatch:
+
+concurrency:
+  group: cms-next-server
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AWS_REGION: us-east-1
+      SECURITY_GROUP_ID: ${{ vars.CMS_NEXT_SECURITY_GROUP_ID }}
+      SSH_HOST: ${{ vars.CMS_NEXT_HOST }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Allow this runner through the SSH firewall
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.CMS_NEXT_AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.CMS_NEXT_AWS_SECRET_ACCESS_KEY }}
+        run: |
+          echo "RUNNER_IP=$(curl -fsS https://checkip.amazonaws.com)" >> "$GITHUB_ENV"
+          aws ec2 authorize-security-group-ingress --group-id "$SECURITY_GROUP_ID" \
+            --protocol tcp --port 22 --cidr "$(curl -fsS https://checkip.amazonaws.com)/32"
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.CMS_NEXT_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.CMS_NEXT_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_deploy
+          echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_deploy
+
+      - name: Deploy
+        run: |
+          scp -i ~/.ssh/id_deploy deploy/cms-next/deploy-backend.sh "ubuntu@$SSH_HOST:/tmp/deploy-backend.sh"
+          ssh -i ~/.ssh/id_deploy "ubuntu@$SSH_HOST" "bash -l /tmp/deploy-backend.sh $GITHUB_SHA"
+
+      - name: Remove this runner from the SSH firewall
+        if: always()
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.CMS_NEXT_AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.CMS_NEXT_AWS_SECRET_ACCESS_KEY }}
+        run: |
+          [ -n "${RUNNER_IP:-}" ] || exit 0
+          aws ec2 revoke-security-group-ingress --group-id "$SECURITY_GROUP_ID" \
+            --protocol tcp --port 22 --cidr "$RUNNER_IP/32"

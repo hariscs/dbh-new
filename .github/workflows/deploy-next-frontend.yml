@@ -1,0 +1,80 @@
+name: Deploy test website to next.
+
+on:
+  push:
+    branches: [feat/backend]
+    paths:
+      - 'apps/frontend/**'
+  workflow_dispatch:
+
+concurrency:
+  group: cms-next-server
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      AWS_REGION: us-east-1
+      SECURITY_GROUP_ID: ${{ vars.CMS_NEXT_SECURITY_GROUP_ID }}
+      SSH_HOST: ${{ vars.CMS_NEXT_HOST }}
+      APP_DIR: /var/www/dbh-frontend/app
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: pnpm
+          cache-dependency-path: apps/frontend/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --filter ./apps/frontend
+
+      - name: Build against cms-next
+        working-directory: apps/frontend
+        env:
+          WORDPRESS_URL: https://cms-next.districtbehavioralhealth.com
+          ROBOTS_ALLOW: 'false'
+        run: pnpm build
+
+      - name: Allow this runner through the SSH firewall
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.CMS_NEXT_AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.CMS_NEXT_AWS_SECRET_ACCESS_KEY }}
+        run: |
+          echo "RUNNER_IP=$(curl -fsS https://checkip.amazonaws.com)" >> "$GITHUB_ENV"
+          aws ec2 authorize-security-group-ingress --group-id "$SECURITY_GROUP_ID" \
+            --protocol tcp --port 22 --cidr "$(curl -fsS https://checkip.amazonaws.com)/32"
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.CMS_NEXT_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.CMS_NEXT_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_deploy
+          echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_deploy
+
+      - name: Upload and restart
+        working-directory: apps/frontend
+        run: |
+          SSH="ssh -i $HOME/.ssh/id_deploy"
+          rsync -az --delete -e "$SSH" .next/standalone/ "ubuntu@$SSH_HOST:$APP_DIR/"
+          rsync -az --delete -e "$SSH" .next/static/ "ubuntu@$SSH_HOST:$APP_DIR/.next/static/"
+          rsync -az --delete -e "$SSH" public/ "ubuntu@$SSH_HOST:$APP_DIR/public/"
+          $SSH "ubuntu@$SSH_HOST" 'bash -lc "pm2 restart dbh-frontend --update-env && for i in \$(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:3001/ && exit 0; sleep 2; done; exit 1"'
+
+      - name: Remove this runner from the SSH firewall
+        if: always()
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.CMS_NEXT_AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.CMS_NEXT_AWS_SECRET_ACCESS_KEY }}
+        run: |
+          [ -n "${RUNNER_IP:-}" ] || exit 0
+          aws ec2 revoke-security-group-ingress --group-id "$SECURITY_GROUP_ID" \
+            --protocol tcp --port 22 --cidr "$RUNNER_IP/32"
