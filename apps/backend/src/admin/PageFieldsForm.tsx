@@ -16,6 +16,7 @@ import { type ChangeEvent, useEffect, useState } from 'react'
 
 import type { FieldDefinition } from './labels'
 import { useDialog } from './Dialog'
+import { ImagePicker, type PickerImage } from './ImagePicker'
 import { RichTextInput } from './RichTextInput'
 
 type GroupField = FieldDefinition
@@ -24,7 +25,7 @@ type Rule = { param: string; operator: string; value: string }
 type Group = { id: number; title: string; fields: GroupField[]; location?: Rule[][] }
 type Author = { wpId: number; title: string }
 type MediaDoc = { filename: string; alt: string }
-type WpImage = { title: string; url: string; alt: string }
+type WpImage = { title: string; url: string; alt: string; sizes?: { thumbnail?: string } }
 type Fields = Record<string, string>
 
 const OTHER_GROUP = 'Other'
@@ -35,6 +36,7 @@ const MULTI_SEPARATOR = ','
 const AUTHOR_FIELDS = ['authored_by', 'edited_by', 'medically_reviewed_by']
 const MEDIA_PATH = '/wp-content/uploads/cms/'
 
+const sameOrigin = (url: string) => url.replace(/^https?:\/\/[^/]+/, '')
 const mediaUrl = (filename: string) => `${window.location.origin}${MEDIA_PATH}${encodeURIComponent(filename)}`
 
 const appliesTo = (group: Group, postType: string) =>
@@ -60,6 +62,7 @@ export const PageFieldsForm: JSONFieldClientComponent = (props) => {
   const [rawJson, setRawJson] = useState(false)
   const [media, setMedia] = useState<MediaDoc[]>([])
   const [wpImages, setWpImages] = useState<WpImage[]>([])
+  const [picking, setPicking] = useState('')
   const [uploading, setUploading] = useState('')
 
   useEffect(() => {
@@ -80,7 +83,7 @@ export const PageFieldsForm: JSONFieldClientComponent = (props) => {
     })
       .then((response) => response.json())
       .then(({ docs }: { docs: MediaDoc[] }) => setMedia(docs))
-    fetch('/api/wp-images?depth=0&pagination=false&sort=title&select[title]=true&select[url]=true&select[alt]=true', {
+    fetch('/api/wp-images?depth=0&pagination=false&sort=title&select[title]=true&select[url]=true&select[alt]=true&select[sizes]=true', {
       credentials: 'include',
     })
       .then((response) => response.json())
@@ -133,14 +136,30 @@ export const PageFieldsForm: JSONFieldClientComponent = (props) => {
 
   const change = (name: string, next: string) => setValue({ ...fields, [name]: next })
 
-  const libraryImages = [
-    ...media.map((item) => ({ label: `${item.filename} (${item.alt})`, url: mediaUrl(item.filename), alt: item.alt })),
-    ...wpImages.map((item) => ({ label: `${item.title} (WordPress)`, url: item.url, alt: item.alt })),
+  const libraryImages: PickerImage[] = [
+    ...media.map((item) => ({
+      label: item.filename,
+      url: mediaUrl(item.filename),
+      alt: item.alt,
+      thumbnail: mediaUrl(item.filename),
+      source: 'Media' as const,
+    })),
+    ...wpImages.map((item) => ({
+      label: item.title,
+      url: item.url,
+      alt: item.alt,
+      thumbnail: sameOrigin(item.sizes?.thumbnail || item.url),
+      source: 'WordPress' as const,
+    })),
   ]
 
-  const chooseImage = (name: string, url: string) => {
-    const alt = libraryImages.find((item) => item.url === url)?.alt
-    setValue({ ...fields, [name]: url, ...(alt && !fields[`${name}___alt`] ? { [`${name}___alt`]: alt } : {}) })
+  const chooseImage = (name: string, image: PickerImage) => {
+    setValue({
+      ...fields,
+      [name]: image.url,
+      ...(image.alt && !fields[`${name}___alt`] ? { [`${name}___alt`]: image.alt } : {}),
+    })
+    setPicking('')
   }
 
   const upload = async (name: string, file: File) => {
@@ -206,16 +225,9 @@ export const PageFieldsForm: JSONFieldClientComponent = (props) => {
                   type="file"
                 />
               </label>
-              <div style={{ flex: 1 }}>
-                <SelectInput
-                  name={`${fieldPath}.library`}
-                  onChange={(option) => !Array.isArray(option) && option && chooseImage(field.name, String(option.value))}
-                  options={libraryImages.map((item) => ({ label: item.label, value: item.url }))}
-                  path={`${fieldPath}.library`}
-                  placeholder="Or choose from Media or WordPress images"
-                  value=""
-                />
-              </div>
+              <Button buttonStyle="secondary" margin={false} onClick={() => setPicking(field.name)} size="small">
+                Choose image
+              </Button>
             </div>
           )}
           <TextInput
@@ -337,6 +349,9 @@ export const PageFieldsForm: JSONFieldClientComponent = (props) => {
   return (
     <div className="field-type">
       {dialog}
+      {picking && (
+        <ImagePicker images={libraryImages} onClose={() => setPicking('')} onPick={(image) => chooseImage(picking, image)} />
+      )}
       <h4>Page fields</h4>
       {showError && errorMessage && <p style={{ color: 'var(--theme-error-500)' }}>{errorMessage}</p>}
       <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 12 }}>
