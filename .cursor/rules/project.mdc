@@ -1,0 +1,17 @@
+---
+description: Project rules and workflow skills for the DBH website and backend
+alwaysApply: true
+---
+
+Read `AGENTS.md` at the repo root before any work: it holds the rules (plan first, git, remote systems), the
+commands and the deploy setup. For anything under `apps/backend/`, also read `apps/backend/AGENTS.md`.
+
+Project context lives in `blueprint/context/`: `project-overview.md`, `coding-standards.md`, `ai-interaction.md`
+and `current-feature.md` (the one piece of work in progress).
+
+Workflow skills: when the user names one (`/fix`, `/feature`, `/implement`, `/check`, `/audit`, `/complete`,
+`/status`, `/brief`, `/try`, `/rollback` and the others listed in `AGENTS.md`), read
+`.agents/skills/<name>/SKILL.md` and follow it step by step, including its stops for the user's go-ahead.
+
+Branches: backend work goes on `feat/backend` or a branch off it; a push there deploys cms-next and next. A push
+to `main` deploys the live website.

@@ -7,15 +7,22 @@ there is a single source of truth.
 
 ## What this is
 
-The District Behavioral Health public website: a headless WordPress frontend
-built with Next.js 16. WordPress (on the `cms.` subdomain) stays the content
-backend; this app renders its pages via a custom Builder API with SSG + ISR,
-and deploys as a standalone artifact to EC2 via GitHub Actions.
+The District Behavioral Health public website: a headless Next.js 16 frontend
+that renders content from a custom Builder API with SSG + ISR, and deploys as a
+standalone artifact to EC2 via GitHub Actions. The live site still reads WordPress
+(on the `cms.` subdomain). `apps/backend` replaces WordPress with a Payload CMS
+backend serving the same API; it runs at cms-next.districtbehavioralhealth.com with
+a test copy of the website at next.districtbehavioralhealth.com, and the live site
+switches over at the cutover (build-plan item 15).
 
 **Repo layout:** pnpm workspace. The website lives in `apps/frontend/`, and every `src/`,
 `public/`, `next.config.ts` and `knip.json` path in these docs is relative to it.
-`apps/backend/` is the Payload CMS + Postgres backend replacing WordPress (see
-`apps/backend/README.md`). Run commands from the repo root.
+`apps/backend/` is the Payload CMS + Postgres backend replacing WordPress: read
+`apps/backend/AGENTS.md` before working there. Run commands from the repo root.
+
+**Branches:** backend work, and website work that needs the new backend, goes on
+`feat/backend` (or branches off it). Pushes there deploy cms-next and next. `main`
+is the live website.
 
 This project is built with the **AI Blueprint**, a workflow layer, not an
 app skeleton. To start a new project, scaffold the app first in an empty folder
@@ -81,7 +88,8 @@ Build one feature, fix, or rollback at a time, behind review gates. Each step's 
 are plain markdown skills any capable agent can read and follow. The workflow is
 exposed through tool-specific adapters:
 
-- Codex: `.agents/skills/<skill>/SKILL.md`
+- Codex and Cursor: `.agents/skills/<skill>/SKILL.md` (Cursor also loads
+  `.cursor/rules/project.mdc`, which points here)
 - Claude Code: `.claude/skills/<skill>/SKILL.md`
 
 Unused adapters can be removed. Codex-only projects can delete `CLAUDE.md` and
@@ -115,7 +123,9 @@ Core skills:
 In Codex, invoke these as skills (`$onboard`, `$overview`, `$feature`,
 `$implement`, and so on) or ask naturally, such as "run the overview." In Claude
 Code, use the slash commands (`/onboard`, `/overview`, `/feature`, and so on). In
-tools without native skills, follow the matching `SKILL.md` manually. The
+Cursor, type the same names (`/fix`, `/feature`, "run the overview"): the agent
+reads `.agents/skills/<name>/SKILL.md` and follows it. In other tools without
+native skills, follow the matching `SKILL.md` manually. The
 conventions in `blueprint/context/` apply however a step is invoked.
 
 Optional explicit-only skill: `autopilot` can run one bounded spec/build/check
@@ -160,7 +170,7 @@ Package manager: pnpm (see `packageManager` in the root `package.json`).
 - Backend image: `pnpm docker:build` (`Dockerfile`, `devops/`)
 - Build: `pnpm build`
 - Production server: `pnpm start`
-- Typecheck: `pnpm typecheck` (`tsc --noEmit`)
+- Typecheck: `pnpm typecheck` (`tsc --noEmit`); backend: `pnpm --dir apps/backend exec tsc --noEmit`
 - Dead code check: `pnpm knip` (unused files, exports, and dependencies; config in `knip.json`)
 
 Do not run or set up ESLint. There is no lint step in this project: `next lint`
@@ -178,3 +188,8 @@ Deploys are automatic and branch-based. Pushes to `main` deploy production
 Environment for its secrets. The two workflow files are mirrors: only the
 trigger, concurrency group, release retention, disk guard, and build env differ,
 so changes to one usually belong in both.
+
+Pushes to `feat/backend` deploy the backend test setup:
+`.github/workflows/deploy-cms-next-backend.yml` (changes under `apps/backend/`)
+and `deploy-next-frontend.yml` (changes under `apps/frontend/`). See "Deploys" in
+`apps/backend/README.md`.
