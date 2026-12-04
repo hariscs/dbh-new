@@ -45,8 +45,9 @@ pnpm dev                                              # http://localhost:3000
 ## Working with AI coding tools
 
 Cursor, Claude Code, Codex and others read `AGENTS.md` (rules, commands, deploys) and the project context in
-`blueprint/context/`. Backend work also follows `apps/backend/AGENTS.md`, which has recipes for common changes
-(new field, new content type, endpoint change, deploy). Workflow steps (`/fix`, `/feature`, `/implement`,
+`blueprint/context/`, plus a guide per app: `apps/frontend/AGENTS.md` and `apps/backend/AGENTS.md` (with recipes
+for common changes: new field, new content type, endpoint change, deploy). Claude Code reads the matching
+`CLAUDE.md` files, which import those, and Cursor loads `.cursor/rules/`. Workflow steps (`/fix`, `/feature`, `/implement`,
 `/complete`, ...) are skills in `.agents/skills/` and `.claude/skills/`; the AI Blueprint workflow behind them is
 described in `blueprint/README.md`.
 

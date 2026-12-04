@@ -117,6 +117,11 @@ hiding failing checks.
 A new branch for every feature/fix. Name it **feature/[name]** or
 **fix/[name]**. Ask to delete the branch once merged.
 
+Branch from, and merge back into, the branch the work belongs to: `main` for
+changes to the live website, `feat/backend` for anything that touches
+`apps/backend` or needs the new backend (until the cutover merges `feat/backend`
+into `main`). When a skill says "merge to main", read it as that base branch.
+
 ## Commits
 
 - Don't run `git add`/`commit` yourself; hand over grouped commits as copy-paste blocks (format in

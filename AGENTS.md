@@ -18,7 +18,8 @@ switches over at the cutover (build-plan item 15).
 **Repo layout:** pnpm workspace. The website lives in `apps/frontend/`, and every `src/`,
 `public/`, `next.config.ts` and `knip.json` path in these docs is relative to it.
 `apps/backend/` is the Payload CMS + Postgres backend replacing WordPress: read
-`apps/backend/AGENTS.md` before working there. Run commands from the repo root.
+`apps/backend/AGENTS.md` before working there (and `apps/frontend/AGENTS.md` for the website). Run commands
+from the repo root.
 
 **Branches:** backend work, and website work that needs the new backend, goes on
 `feat/backend` (or branches off it). Pushes there deploy cms-next and next. `main`
@@ -54,6 +55,11 @@ New here? `README.md` explains the whole workflow.
   that edits files, installs packages, or changes state.
 
 ## Commands and Git (ALWAYS follow)
+
+- **Base branch until the cutover: `feat/backend`.** Work that touches `apps/backend`, or website work that
+  needs the new backend, starts from `feat/backend` and merges back into `feat/backend`, never into `main`. Where
+  a skill (`/complete`, `/autopilot`, `/rollback`) says "merge to main", use the branch the work started from.
+  Merging `feat/backend` into `main` is the cutover itself and happens only on the user's explicit say.
 
 - **Never run git commands that change state** (`add`, `commit`, `reset`, `checkout`, `rebase`,
   `merge`, `push`, `stash`) unless the user explicitly asks in that same message. Invoking a skill

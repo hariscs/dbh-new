@@ -1,0 +1,9 @@
+---
+description: Website (Next.js) rules, attached when working in apps/frontend
+globs: apps/frontend/**
+alwaysApply: false
+---
+
+Read `apps/frontend/AGENTS.md` and `blueprint/context/coding-standards.md` before changing anything here. Keep
+pixel parity with the live site, keep today's output when a new field is empty, and never let missing content
+crash a page. Checks: `pnpm typecheck` and `pnpm build` from the repo root.

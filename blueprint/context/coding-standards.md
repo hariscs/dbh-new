@@ -1,7 +1,8 @@
 # Coding Standards
 
 > Tuned by `/adopt` to match the conventions actually in this codebase (headless
-> WordPress frontend on Next.js). Edit anything that drifts from reality.
+> Next.js website in `apps/frontend`, which every `src/` path below refers to).
+> Backend conventions are at the end. Edit anything that drifts from reality.
 
 ## TypeScript
 
@@ -64,9 +65,10 @@ conditions, PPC). New scaled content should use the template system.
 
 ## Data Fetching
 
-- All content comes from WordPress REST endpoints (`builder/v1/page-data`,
-  `wp/v2/*`, RRIL interlinking); this app stores nothing and has no database or
-  auth
+- All content comes from the `wp-json` endpoints (`builder/v1/page-data`,
+  `wp/v2/*`, RRIL interlinking), served by WordPress on the live site and by
+  `apps/backend` on the test site; the website stores nothing and has no database
+  or auth
 - Fetch in server components with `next: { revalidate }` caching
 - Never let a WordPress failure crash a page: return `null`, fall back, or
   `notFound()` deliberately
@@ -132,6 +134,18 @@ in new code; put rationale in chat, not in the file.
 - Keep doc comments minimal: a one-line purpose on an exported type or function is
   plenty; don't write JSDoc that just repeats the signature.
 - When in doubt, leave the comment out.
+
+## Backend (`apps/backend`)
+
+Full rules and recipes: `apps/backend/AGENTS.md`. In short:
+
+- Payload CMS 3 on Next.js and Postgres. Collections in `src/collections/`, custom
+  admin screens in `src/admin/`, endpoint logic in `src/builder-api/`
+- The `wp-json` responses must keep the exact shape the website reads; check with
+  `pnpm parity` when changing `src/builder-api/`, `src/content/` or `src/import/`
+- Every schema change ships its migration (`migrate:create`) in the same commit
+- New admin components need `generate:importmap` and the updated `importMap.js`
+- `pnpm --dir apps/backend exec tsc --noEmit` must be clean; the deploy runs it
 
 ## Writing
 

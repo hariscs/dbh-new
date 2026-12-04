@@ -1,0 +1,12 @@
+---
+description: Backend (Payload CMS) rules, attached when working in apps/backend
+globs: apps/backend/**
+alwaysApply: false
+---
+
+Read `apps/backend/AGENTS.md` before changing anything here: endpoint shapes the website depends on, migrations
+with every schema change, the import map after new admin components, and the recipes for common changes (new
+field, new content type, endpoint change, deploy).
+
+Work on `feat/backend` (or a branch off it) and merge back into it, never into `main`. A push to `feat/backend`
+deploys cms-next; `pnpm --dir apps/backend exec tsc --noEmit` must be clean first.
