@@ -25,9 +25,10 @@ pnpm migrate
 pnpm build
 pm2 restart dbh-backend --update-env
 
+# No `exit` on success: in a login shell (`bash -l`) it runs ~/.bash_logout, whose status replaces ours.
 for attempt in $(seq 1 30); do
-  curl -fsS -o /dev/null http://127.0.0.1:3003/admin/login && { echo "deployed ${COMMIT:0:7}"; exit 0; }
+  curl -fsS -o /dev/null http://127.0.0.1:3003/admin/login 2>/dev/null && break
   sleep 2
 done
-echo "backend did not answer after restart"
-exit 1
+curl -fsS -o /dev/null http://127.0.0.1:3003/admin/login
+echo "deployed ${COMMIT:0:7}"

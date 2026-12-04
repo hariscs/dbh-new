@@ -67,7 +67,7 @@ jobs:
           rsync -az --delete -e "$SSH" .next/standalone/ "ubuntu@$SSH_HOST:$APP_DIR/"
           rsync -az --delete -e "$SSH" .next/static/ "ubuntu@$SSH_HOST:$APP_DIR/.next/static/"
           rsync -az --delete -e "$SSH" public/ "ubuntu@$SSH_HOST:$APP_DIR/public/"
-          $SSH "ubuntu@$SSH_HOST" 'bash -lc "pm2 restart dbh-frontend --update-env && for i in \$(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:3001/ && exit 0; sleep 2; done; exit 1"'
+          $SSH "ubuntu@$SSH_HOST" 'bash -lc "pm2 restart dbh-frontend --update-env && for i in \$(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:3001/ 2>/dev/null && break; sleep 2; done; curl -fsS -o /dev/null http://127.0.0.1:3001/"'
 
       - name: Remove this runner from the SSH firewall
         if: always()
