@@ -50,7 +50,9 @@ The items below are the occasional larger efforts.
   - [x] 13b. Social share metadata - `metadataBase`, Open Graph and Twitter
     tags from Builder SEO data, default share image
   - [ ] 13c. Structured data - JSON-LD for facilities/locations
-    (LocalBusiness), blog posts (Article), and breadcrumbs
+    (LocalBusiness), blog posts (Article), and breadcrumbs. Site-wide
+    Organization, WebSite and URL-based BreadcrumbList already ship in
+    `src/components/SiteSchema.tsx` (on `feat/backend`); per-page types remain
   - [ ] 13d. Performance pass - measure Core Web Vitals, then targeted caching
     and loading fixes
 - [ ] 14. Deploy and infra improvements - production pipeline hardening and
@@ -65,3 +67,21 @@ The items below are the occasional larger efforts.
     `staging` branch, hostname not in DNS as of 2026-09-11). Check off once
     staging is live. Spec archived at
     `blueprint/history/features/14a-staging-environment.md`.
+- [ ] 15. WordPress backend replacement - `apps/backend` (Payload CMS + Postgres)
+  replaces WordPress as the content backend, serving the same `wp-json` endpoints so
+  the website only changes `WORDPRESS_URL`. Work lives on `feat/backend`; status and
+  rules in `apps/backend/README.md` and `apps/backend/AGENTS.md`.
+  - [x] 15a. Import and API parity - WordPress content imported, every endpoint the
+    website reads matches WordPress (all page paths compared)
+  - [x] 15b. Editing - admin for pages, SEO, field groups, menus, media (incl. the
+    WordPress library), roles, redirects, revisions, draft preview, sheet import by
+    page ID
+  - [x] 15c. Hosting - backend on AWS at cms-next.districtbehavioralhealth.com, test
+    website at next.districtbehavioralhealth.com, both deployed on pushes to
+    `feat/backend`
+  - [ ] 15d. WP team feedback round - field editors for galleries, repeaters, links and
+    relationships; full WP All Import parity in the sheet import (image download,
+    other post types, column mapping); per-page structured data and instant indexing;
+    one component per template (CRO1 GEO, Blog CRO1)
+  - [ ] 15e. Cutover - content freeze, fresh import, `WORDPRESS_URL` secret to the new
+    backend, merge `feat/backend` into `main`, WordPress kept read-only as fallback

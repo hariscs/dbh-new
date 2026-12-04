@@ -11,6 +11,10 @@ Next.js frontend: WordPress (at the `cms.` subdomain) stays the content backend,
 and this site renders it with static generation and ISR so pages are fast and
 crawlable at scale (roughly 600 WordPress pages).
 
+WordPress itself is being replaced: `apps/backend` is a Payload CMS backend the
+team controls through code (and AI coding tools), serving the same API so the
+website does not change. Until the cutover, the live site still reads WordPress.
+
 ## 2. Users - Who is this for?
 
 - Prospective clients and their families researching mental health and addiction
@@ -33,23 +37,30 @@ Already shipped (see `build-plan.md` for the checklist):
 - ISR (60s) plus an on-demand revalidation webhook
 - CallTrackingMetrics phone-number swapping, Jotform embeds, TrustIndex widget
 
+In progress: the WordPress backend replacement (build-plan item 15).
+
 Ongoing work is mostly maintenance: small content updates, page tweaks, and
 image changes handled as ad-hoc fixes. Occasional larger efforts: more WP-driven
 pages/templates, performance/SEO work, deploy/infra improvements.
 
 ## 4. Data - What are we storing?
 
-Nothing is stored by this app. It is stateless: all content lives in WordPress
-and is fetched at build/revalidation time via `wp-json` endpoints (custom
-`builder/v1/page-data`, core `wp/v2`, and the RRIL interlinking plugin). No
-database, no auth, no user data.
+The website stores nothing. It is stateless: all content is fetched at
+build/revalidation time via `wp-json` endpoints (custom `builder/v1/page-data`,
+core `wp/v2`, and the RRIL interlinking endpoint), from WordPress today and from
+`apps/backend` after the cutover.
+
+`apps/backend` stores pages (ACF-style `fields` as JSON, SEO, terms), field
+groups, menus, media, redirects, interlinking rules, roles and admin users in
+Postgres. Schema changes ship as migrations in `apps/backend/src/migrations`.
 
 ## 5. Tech - What stack are we using?
 
 - Next.js 16 (App Router, `output: 'standalone'`), React 19, TypeScript (strict)
-- pnpm (workspace file present, single app)
+- pnpm workspace: `apps/frontend` (the website) and `apps/backend`
 - Plain CSS files scoped by Elementor page id (no Tailwind); Swiper for carousels
-- Headless WordPress on Cloudways as the content backend
+- Headless WordPress on Cloudways as the content backend today; replacement in
+  `apps/backend`: Payload CMS 3 on Next.js, Postgres 16 (AWS RDS), pm2 on EC2
 - GitHub Actions builds the standalone artifact and deploys it to an EC2 host
   behind pm2
 
@@ -92,3 +103,7 @@ never a new design system.
   and `ROBOTS_ALLOW=false`; production builds keep the defaults
 - Domains: apex domain serves this app from EC2; WordPress backend lives at the
   `cms.` subdomain
+- Backend replacement test setup (branch `feat/backend`): backend at
+  cms-next.districtbehavioralhealth.com and the website built against it at
+  next.districtbehavioralhealth.com (noindex), both on one AWS EC2 box, deployed by
+  `.github/workflows/deploy-cms-next-backend.yml` and `deploy-next-frontend.yml`
