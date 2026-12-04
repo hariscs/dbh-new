@@ -14,7 +14,8 @@ Read `README.md` first: setup, import, API, admin features, schema changes.
 | Test | `next.districtbehavioralhealth.com` | this backend, `cms-next.districtbehavioralhealth.com` |
 
 The cutover has not happened. Backend work goes on branches off `feat/backend`, with PRs into `feat/backend`. A
-push to `main` deploys the live website.
+push to `feat/backend` deploys the test column above (see "Deploys" in `README.md`). A push to `main` deploys the
+live website.
 
 ## Map
 
@@ -45,6 +46,33 @@ push to `main` deploys the live website.
 6. **WordPress dumps, database copies, uploads and `.env` hold private data.** Keep them out of the repository.
    Never run PHP from a dump or from `uploads`: that site was compromised in November 2026.
 7. **Don't touch the servers, AWS or DNS** without an explicit go.
+
+## Recipes
+
+**Add a field to a page type.** No code: admin → Field groups → open the group for that page type → add the field
+(name, type, label, rules) → save. Editors see it on every page of that type, and `builder/v1/page-data` returns it
+in `fields.<name>` once a page has a value.
+
+**Show a new field on the website.** Find the template the page renders with (`apps/frontend/src/app/<path>/page.tsx`
+and the component it imports from `apps/frontend/src/components/templates/`), read `fields.<name>` there, and keep
+the current output when the field is empty so other pages don't change.
+
+**Add a new kind of content** (e.g. a list the website reads):
+1. New file in `src/collections/`, added to `collections` in `src/payload.config.ts`. Use `allow('<slug>')` from
+   `src/access.ts` and add it to `PERMISSION_COLLECTIONS` in `src/admin/labels.ts` so roles can grant it.
+2. `pnpm --dir apps/backend migrate:create <name>`, read the SQL, `pnpm --dir apps/backend migrate`,
+   `pnpm --dir apps/backend generate:types`.
+3. If the website needs it, add a public route under `src/app/(builder)/wp-json/` that returns only the fields it
+   needs, and read it in `apps/frontend/src/lib/wordpress.ts`.
+
+**Change what an endpoint returns.** Edit the function in `src/builder-api/`. Run `pnpm parity` before and after;
+every difference must be one you meant.
+
+**Change what happens when a page is saved.** `src/content/derive.ts` (values rebuilt on save), `cascade.ts`
+(child pages and terms), `revalidate.ts` (website refresh).
+
+**Deploy.** Commit and push to `feat/backend` when the user asks. The workflows deploy to cms-next and next.; check
+the run in GitHub → Actions. Before pushing, `pnpm --dir apps/backend exec tsc --noEmit` must be clean.
 
 ## Importing a Google Sheet
 

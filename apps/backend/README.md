@@ -14,10 +14,24 @@ pnpm --dir apps/backend migrate        # creates the tables; rerun after pulling
 pnpm dev:backend                       # http://localhost:3003/admin
 ```
 
-A new database is empty: the admin asks you to create the first user, and there is no content until you import
-WordPress (below) or restore a CMS database copy from a teammate.
+A new database is empty: the admin asks you to create the first user, and there is no content until you load a
+content copy (next section) or import WordPress (further below).
 
 `pnpm db:down` stops it. `docker compose down -v` also wipes the data.
+
+## Loading a content copy
+
+The fastest way to real content. Ask the team for the latest `cms-next-content-<date>.dump`: a copy of the
+cms-next database without users, logins or the activity log. Keep it outside the repository.
+
+```bash
+pnpm db:up
+docker compose exec -T db pg_restore --clean --if-exists --no-owner -U dbh -d dbh < cms-next-content-<date>.dump
+pnpm --dir apps/backend migrate        # applies migrations newer than the copy
+pnpm dev:backend                       # http://localhost:3003/admin asks you to create your own admin user
+```
+
+Images load from their live URLs, so no uploads folder is needed to work locally.
 
 ## Importing from WordPress
 
@@ -96,6 +110,21 @@ password-reset links), and for email `SMTP_HOST`, `SMTP_PORT` (default 587), `SM
 Post-type lists are the `pages` collection filtered by `postType`: the heading, breadcrumb and sidebar show the
 post type, and deleting a document returns to its post type's list (`src/admin/ReturnAfterDelete.tsx`, a
 10-minute cookie set by the edit view).
+
+## Deploys
+
+| Push to `feat/backend` that changes | Deploys | Workflow |
+| --- | --- | --- |
+| `apps/backend/**` or `deploy/cms-next/**` | the backend at `cms-next.districtbehavioralhealth.com` | `.github/workflows/deploy-cms-next-backend.yml` |
+| `apps/frontend/**` | the test website at `next.districtbehavioralhealth.com` | `.github/workflows/deploy-next-frontend.yml` |
+
+The backend deploy (`deploy/cms-next/deploy-backend.sh`) backs up the database (last 5 kept on the server), installs,
+type-checks, runs migrations, builds and restarts. A failed step leaves the running version up. Both workflows share
+one queue, so they never run at the same time. To deploy the same commit again, open its run in the Actions tab and
+use `Re-run all jobs`.
+
+A push to `main` deploys the live website (`deploy-production.yml`). The live website still reads WordPress until the
+cutover.
 
 ## Docker image
 
